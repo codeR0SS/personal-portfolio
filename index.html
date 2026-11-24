@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rohit — Product Designer · a day on a quiet beach</title>
+<meta name="description" content="Portfolio of Rohit, a product designer. Scroll from sunrise to midnight on a quiet beach in Goa." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Amatic+SC:wght@700&family=Courier+Prime:wght@400;700&family=Pinyon+Script&family=Gaegu:wght@400;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="preload" as="image" href="/sand.webp" />
+<link rel="preload" as="image" href="/ai-chair.webp" />
+<style>/* first-paint guards, before the main stylesheet arrives */
+body{background:#0a100e}#intro{position:fixed;inset:0;z-index:20;background:#0a100e}#enter{opacity:0;visibility:hidden}</style>
+</head>
+<body class="locked light-text">
+<canvas id="bg"></canvas>
+<div id="grain"></div>
+
+<div id="intro">
+  <video id="introVideo" muted playsinline preload="auto"></video>
+  <video id="transitionVideo" muted playsinline preload="auto" src="/transition.mp4"></video>
+  <div id="introFallback" hidden>
+    <div class="i-sun"></div>
+    <div class="i-sea"><i></i><i></i><i></i></div>
+    <p class="i-line">a quiet beach, somewhere in Goa</p>
+  </div>
+  <div class="i-ui">
+    <button id="enter" disabled>Enter the Beach</button>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="tornOuter" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter>
+  <filter id="tornInner" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+</defs></svg>
+<div id="sand"></div>
+<div id="postcard"></div>
+<canvas id="shells"></canvas>
+<div id="ai" aria-label="AI playground"></div>
+<div id="desk" aria-label="Desk"></div>
+<div id="remind" aria-label="A reminder"></div>
+<div id="contact" aria-label="Contact"></div>
+<div class="sand-spacer" aria-hidden="true"></div>
+<div class="sand-spacer" aria-hidden="true"></div>
+<div class="sand-spacer" aria-hidden="true"></div>
+<div class="sand-spacer" aria-hidden="true"></div>
+<div id="veil"></div>
+<div id="cs" aria-hidden="true"></div>
+<aside id="note" role="dialog" aria-label="About me"></aside>
+
+<header id="hud">
+  <a class="mark" href="#hero">Rohit<span>.</span></a>
+  <nav id="nav"></nav>
+  <div class="clock"><span id="clockTime">5:45 am</span><em id="clockLabel">first light</em></div>
+  <button id="sound" aria-pressed="false">sound off</button>
+</header>
+
+<main id="story"></main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

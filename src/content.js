@@ -1,0 +1,256 @@
+// ─────────────────────────────────────────────────────────────
+//  EDIT THIS FILE. Everything on the site is rendered from here.
+//  Placeholder text is marked with [swap]. Drop your intro video
+//  at /public/intro.mp4 and it plays automatically while loading.
+// ─────────────────────────────────────────────────────────────
+export const content = {
+  name: 'Rohit',
+  role: 'Product Designer',
+
+  hero: {
+    greeting: "Hey, I'm Rohit.",
+    line: 'I design products that stay calm, even when the problem is loud.',
+    cue: 'scroll to spend a day here',
+  },
+
+  about: {
+    label: 'About me',
+    title: 'Slow shores, sharp thinking.',
+    paras: [
+      "[swap] I'm a product designer who likes untangling messy, high-stakes flows until they feel obvious. A recent trip to a secluded beach in Goa reminded me what good design does: it makes you exhale.",
+      "[swap] I work across research, interaction and prototyping, and I build my own ideas in code with AI so I can test them before I pitch them.",
+      "[swap] Off-screen: long walks, coastlines, old buildings, and techno played at a sensible volume.",
+    ],
+    facts: [
+      ['Based in', '[swap] City, India'],
+      ['Years designing', '[swap] N'],
+      ['Currently', '[swap] Company / freelance'],
+    ],
+  },
+
+  works: {
+    label: 'Works & case studies',
+    title: 'Things I made, and why.',
+    items: [
+      { n: '01', title: 'Renewal Check', tag: 'UX case study · PolicyBazaar', year: '2026',
+        desc: '[swap] Redesigning the insurance renewal moment so people understand what they are paying for before they pay.',
+        href: '#', hue: 'teal' },
+      { n: '02', title: 'BumpRegain', tag: 'Product design · Health', year: '2026',
+        desc: '[swap] An app for postpartum recovery, shaped by user research and a lot of listening.',
+        href: '#', hue: 'coral' },
+      { n: '03', title: 'Forgotten Architecture of India', tag: '3D explainer · Awareness', year: '2026',
+        desc: '[swap] An interactive anatomy viewer for endangered vernacular buildings, starting with Kath-Kuni.',
+        href: '#', hue: 'sand' },
+      { n: '04', title: '[swap] Your next case study', tag: 'Tag · Company', year: '20XX',
+        desc: '[swap] One line on the problem, one on the outcome.',
+        href: '#', hue: 'sky' },
+    ],
+  },
+
+  playground: {
+    label: 'Playground',
+    title: 'Messages in bottles.',
+    sub: 'AI experiments and half-finished ideas, washed ashore.',
+    items: [
+      { title: 'Berlin Club Hangout', tag: 'prototype', desc: 'A chill 3D hangout in fictional underground Berlin techno clubs. Friends join by link.', href: '#' },
+      { title: 'Viking RTS', tag: 'in the works', desc: 'An Age of Empires-style strategy game set in Scandinavian fjords, fully 3D.', href: '#' },
+      { title: 'GTA Auto Clipper', tag: 'tool', desc: 'Turns YouTube live-streams into vertical 9:16 shorts automatically.', href: '#' },
+      { title: 'Personal Guide', tag: 'idea', desc: 'An AI well-wisher that maps your strengths and helps you outperform yourself.', href: '#' },
+    ],
+  },
+
+  wanted: {
+    label: 'What I’m looking for',
+    title: 'The kind of team I’d walk with.',
+    yes: [
+      '[swap] Small, senior product teams where design has a seat at the start',
+      '[swap] Hard, human problems: health, money, trust',
+      '[swap] Room to prototype in code and ship the real thing',
+      '[swap] Kind people who disagree well',
+    ],
+    no: [
+      '[swap] Pixel-pushing on a finished spec',
+      '[swap] Design-by-committee',
+      '[swap] Dark patterns of any size',
+    ],
+    note: '[swap] Open to full-time roles from [month, year].',
+  },
+
+  thoughts: {
+    label: 'Thoughts',
+    title: 'Notes from the tideline.',
+    substack: '#', // your Substack URL
+    items: [
+      { title: '[swap] Article title one', date: 'Nov 2026', href: '#' },
+      { title: '[swap] Article title two', date: 'Oct 2026', href: '#' },
+      { title: '[swap] Article title three', date: 'Sep 2026', href: '#' },
+    ],
+  },
+
+  contact: {
+    label: 'Contact',
+    title: 'Pull up a log. Let’s talk.',
+    email: 'hello@yourdomain.com', // [swap]
+    links: [
+      ['LinkedIn', '#'],
+      ['Substack', '#'],
+      ['Behance / Dribbble', '#'],
+      ['Résumé (PDF)', '#'],
+    ],
+    foot: 'Designed and built with a beach in my head.',
+  },
+};
+
+// ─────────────────────────────────────────────────────────────
+//  Case study write-ups shown in the popup (same order as works.items).
+//  All placeholder text is marked [swap]; replace with the real story and numbers.
+// ─────────────────────────────────────────────────────────────
+export const studies = [
+  { // 01 Renewal Check
+    role: 'Product Designer', timeline: '[swap] 8 weeks', team: '[swap] 1 designer · 1 PM · 3 engineers', tools: 'Figma · Maze · Notion',
+    tldr: '[swap] Renewal is the one moment a customer looks hard at what they pay for. We redesigned it so people understand their cover, spot gaps and renew with confidence, instead of abandoning at the price.',
+    problem: '[swap] Customers reached the renewal page with no clear picture of what their policy covered, what had changed since last year, or why the premium moved. Many dropped off or bought a cheaper plan they did not need.',
+    goals: ['[swap] Make the premium and the cover legible in under 30 seconds', '[swap] Reduce renewal drop-off at the price step', '[swap] Surface relevant upgrades without feeling pushy'],
+    research: {
+      methods: ['[swap] 12 customer interviews', '[swap] Funnel and drop-off analysis', '[swap] Competitor renewal audit', '[swap] 5-second tests'],
+      insights: [['Price shock came first', '[swap] People reacted to the number before reading anything about cover.'], ['Last year was invisible', '[swap] Nobody remembered what they had bought, so nothing felt comparable.'], ['Trust beats discounts', '[swap] Clear reasons for a change mattered more than a lower figure.']],
+    },
+    process: [['Define', '[swap] Mapped the renewal journey and picked the three moments that lose people.'], ['Ideate', '[swap] Sketched side-by-side "last year vs this year" and plain-language cover summaries.'], ['Prototype', '[swap] Built a clickable flow in Figma with real policy data.'], ['Test', '[swap] Ran unmoderated tests and two rounds of moderated sessions.']],
+    solution: { body: '[swap] A renewal summary that leads with what you are covered for, shows exactly what changed, and explains the premium before asking for payment.', features: [['Cover at a glance', '[swap] One screen, plain language, no jargon.'], ['What changed', '[swap] Year-on-year comparison with reasons.'], ['Smart add-ons', '[swap] Suggestions based on the policy, shown after trust is built.']] },
+    metrics: [['+00%', '[swap] renewal completion'], ['−00%', '[swap] drop-off at price step'], ['0.0×', '[swap] faster to decide']],
+    learnings: ['[swap] Explain the number before you show it.', '[swap] Comparison beats persuasion in high-stakes money decisions.'], next: '[swap] Extend the summary to claims and mid-term changes.',
+  },
+  { // 02 BumpRegain
+    role: 'Product Designer', timeline: '[swap] 10 weeks', team: '[swap] 1 designer · 1 physio advisor · 2 engineers', tools: 'Figma · Dovetail · ProtoPie',
+    tldr: '[swap] A recovery companion for the weeks after birth, shaped by mothers and physiotherapists, that turns scattered advice into small, doable daily routines.',
+    problem: '[swap] New mothers get a lot of advice and little structure. Recovery information is scattered, generic and easy to feel guilty about.',
+    goals: ['[swap] Give a clear, gentle daily plan', '[swap] Build confidence, never guilt', '[swap] Make professional guidance easy to follow at home'],
+    research: {
+      methods: ['[swap] 14 interviews with mothers', '[swap] 3 physiotherapist consultations', '[swap] Diary study over 2 weeks', '[swap] Concept testing'],
+      insights: [['Time is the scarcest thing', '[swap] Sessions had to fit into a baby\'s nap, not a gym slot.'], ['Progress needs to be felt', '[swap] People wanted gentle signals of improvement, not scores.'], ['Tone decides retention', '[swap] Language that felt clinical or pushy made people quit.']],
+    },
+    process: [['Define', '[swap] Turned interviews into four recovery stages and key needs.'], ['Ideate', '[swap] Explored routines, check-ins and tone of voice.'], ['Prototype', '[swap] Built a tappable prototype with real routines.'], ['Test', '[swap] Tested with mothers at two recovery stages.']],
+    solution: { body: '[swap] A calm app that offers one short routine a day, adapts to how you feel, and celebrates small progress.', features: [['Today\'s routine', '[swap] 5–10 minutes, adjustable.'], ['Feel check-in', '[swap] Adapts the plan to energy and pain.'], ['Guided by experts', '[swap] Physio-reviewed content in plain language.']] },
+    metrics: [['00%', '[swap] week-4 retention'], ['0.0 / 5', '[swap] confidence rating'], ['00', '[swap] avg. routines completed']],
+    learnings: ['[swap] Tone is a feature.', '[swap] Design for the interrupted day, not the ideal one.'], next: '[swap] Partner programme with clinics and a partner-support mode.',
+  },
+  { // 03 Forgotten Architecture of India
+    role: 'Designer & Builder', timeline: '[swap] 6 weeks', team: '[swap] Solo project', tools: 'Three.js · Figma · Blender',
+    tldr: '[swap] An interactive 3D anatomy viewer that lets anyone take apart an endangered vernacular building, starting with Kath-Kuni houses, and understand why they stand.',
+    problem: '[swap] Vernacular buildings are disappearing, and the knowledge in how they are built is rarely visible to the people who could care about them.',
+    goals: ['[swap] Make construction logic understandable at a glance', '[swap] Create awareness without a lecture', '[swap] Work smoothly on a phone'],
+    research: {
+      methods: ['[swap] Archive and literature review', '[swap] Conversations with a conservation architect', '[swap] Site photo study', '[swap] Audience interviews'],
+      insights: [['Structure is the story', '[swap] Seeing layers come apart explained more than any caption.'], ['Curiosity needs a hook', '[swap] One surprising fact opened people up to the rest.'], ['Mobile is the default', '[swap] Most viewers would arrive from a phone.']],
+    },
+    process: [['Define', '[swap] Chose one building type and its five key components.'], ['Ideate', '[swap] Explored explode-view and guided-tour interactions.'], ['Prototype', '[swap] Modelled and rigged the building for the web.'], ['Test', '[swap] Tested comprehension with people unfamiliar with the topic.']],
+    solution: { body: '[swap] A scroll-and-drag 3D viewer where each layer lifts away with a short explanation of what it does and why it is built that way.', features: [['Explode view', '[swap] Peel the building layer by layer.'], ['Why it works', '[swap] Short notes on climate and material logic.'], ['Light on devices', '[swap] Optimised models that run on mid-range phones.']] },
+    metrics: [['00k', '[swap] visitors'], ['0:00', '[swap] avg. time on page'], ['00%', '[swap] could explain the structure afterwards']],
+    learnings: ['[swap] Interaction can carry an argument.', '[swap] Performance is part of accessibility.'], next: '[swap] More building types and a teaching kit.',
+  },
+];
+
+// ─────────────────────────────────────────────────────────────
+//  AI section: the newspaper on the beach (front = news, back = your experiments).
+//  The stories are a hedged snapshot taken from public AI newsletters in mid-Nov 2026 and were NOT
+//  checked against primary sources. Refresh them (and the date) before you publish.
+// ─────────────────────────────────────────────────────────────
+export const aiNews = {
+  paper: 'The AI Gazette',
+  edition: 'Snapshot · mid-November 2026',
+  source: 'Compiled from public AI newsletters. Not independently verified.',
+  top: { kicker: 'Models', head: 'OpenAI releases GPT-6.2 Astra and Sol', script: 'for pro work', body: 'Two new models aimed at professional tasks, reportedly cheaper to run on complex jobs.' },
+  stories: [
+    { kicker: 'Markets', head: 'Anthropic reportedly eyes a higher share price ahead of its market debut', body: 'Reports say the lab is targeting a richer price as tech stocks wobble.' },
+    { kicker: 'Policy', head: 'US Treasury asks Nvidia how advanced chips reached China', body: 'A request to explain whether the shipments were knowing, reported mid-November.' },
+    { kicker: 'Platforms', head: 'Meta pauses a commercial-terms change set for Nov 20', body: 'The update, tied to scraping of business-linked sites, is on hold.' },
+    { kicker: 'Security', head: 'Cursor confirms an intrusion in its incident report', body: 'The coding-tool maker published details on Nov 13.' },
+    { kicker: 'Travel', head: 'United Airlines blocks personal AI assistants from booking flights', body: 'Privacy and regulatory concerns are cited.' },
+  ],
+};
+
+// Write-ups for the playground experiments (same order as playground.items). Replace the [swap] text.
+export const labStudies = [
+  { role: 'Maker', timeline: '[swap] 3 weekends', team: 'Solo', tools: 'Three.js · WebSockets · Claude Code',
+    tldr: 'A chill 3D hangout set in fictional underground Berlin techno clubs. Friends join by link and just exist together.',
+    problem: '[swap] Most social spaces are built for doing things. I wanted one built for lingering: a place with good music and no agenda.',
+    goals: ['[swap] Make a shared 3D space that runs in a browser tab', '[swap] Get a friend into the room with one link', '[swap] Capture the feel of a club, not the mechanics'],
+    process: [['Sketch', '[swap] Mood boards, floor plans and a sound palette.'], ['Build', '[swap] Prompted the scene and networking layer with AI, then rewrote the parts that felt wrong.'], ['Play', '[swap] Invited friends in and watched where they stood.'], ['Tune', '[swap] Adjusted lighting, scale and audio falloff.']],
+    solution: { body: '[swap] A small multiplayer room with moving lights, spatial audio and simple avatars.', features: [['Join by link', '[swap] No account, no install.'], ['Spatial audio', '[swap] Music gets louder as you move toward the speakers.'], ['Moods', '[swap] Each club has its own lighting and tempo.']] },
+    metrics: [['00', '[swap] friends in one room'], ['0 s', '[swap] time to join'], ['00%', '[swap] came back']],
+    learnings: ['[swap] Atmosphere is mostly light and sound.', '[swap] AI is fastest when the brief is a feeling plus constraints.'], next: '[swap] More clubs, and a way to leave a note on the wall.' },
+  { role: 'Maker', timeline: '[swap] Ongoing', team: 'Solo', tools: 'Three.js · Claude Code',
+    tldr: 'An Age of Empires-style strategy game set in Scandinavian fjords, built fully in 3D.',
+    problem: '[swap] I wanted to find out how far an AI-assisted workflow could go on something as complex as a real-time strategy game.',
+    goals: ['[swap] Get units, resources and pathfinding working', '[swap] Keep the fjord setting readable and beautiful', '[swap] Learn where AI helps and where it stalls'],
+    process: [['Scope', '[swap] A tiny vertical slice: one map, two unit types, one building.'], ['Build', '[swap] Systems first, art later.'], ['Test', '[swap] Played it daily and wrote down what felt off.'], ['Refine', '[swap] Rebuilt the parts that fought me.']],
+    solution: { body: '[swap] A playable slice with gathering, building and combat in a stylised fjord.', features: [['Fjord terrain', '[swap] Water, cliffs and fog shape movement.'], ['Unit AI', '[swap] Simple, readable behaviours.'], ['Build menu', '[swap] Kept small on purpose.']] },
+    metrics: [['00', '[swap] units on screen'], ['00 fps', '[swap] on a laptop'], ['0', '[swap] systems working']],
+    learnings: ['[swap] Game feel is the hard part, not the code.', '[swap] Small slices beat big plans.'], next: '[swap] Campaign map and a second faction.' },
+  { role: 'Maker', timeline: '[swap] 1 week', team: 'Solo', tools: 'Python · Video APIs · Claude Code',
+    tldr: 'A tool that turns YouTube live-streams into vertical 9:16 shorts automatically.',
+    problem: '[swap] Highlights from long streams get lost. Clipping them by hand takes longer than watching them.',
+    goals: ['[swap] Find the best moments automatically', '[swap] Output ready-to-post vertical clips', '[swap] Keep a human in the loop for the final pick'],
+    process: [['Detect', '[swap] Scored moments by chat activity and audio peaks.'], ['Clip', '[swap] Cut and reframed to 9:16 with captions.'], ['Review', '[swap] A simple queue to approve or discard.'], ['Ship', '[swap] One-click export.']],
+    solution: { body: '[swap] A pipeline that watches a stream, proposes clips and exports them in the right format.', features: [['Moment finder', '[swap] Ranks highlights.'], ['Auto reframe', '[swap] Keeps the action in the vertical crop.'], ['Review queue', '[swap] Approve in seconds.']] },
+    metrics: [['0×', '[swap] faster than manual'], ['00', '[swap] clips per stream'], ['00%', '[swap] kept after review']],
+    learnings: ['[swap] The boring pipeline matters more than the clever model.', '[swap] A review step builds trust.'], next: '[swap] Better caption styling and scheduling.' },
+  { role: 'Maker', timeline: '[swap] Concept', team: 'Solo', tools: 'Claude · Figma',
+    tldr: 'An AI well-wisher that maps your strengths and helps you outperform yourself.',
+    problem: '[swap] Advice is generic. People rarely get a calm, honest read on what they are actually good at.',
+    goals: ['[swap] Build a private picture of strengths over time', '[swap] Offer encouragement without flattery', '[swap] Keep the person in charge of their own goals'],
+    process: [['Listen', '[swap] Short daily reflections.'], ['Map', '[swap] Patterns turned into strengths and blind spots.'], ['Nudge', '[swap] One small suggestion a day.'], ['Review', '[swap] A weekly look back.']],
+    solution: { body: '[swap] A gentle companion that reflects your patterns back and suggests one next step.', features: [['Strengths map', '[swap] Updates as you grow.'], ['Daily nudge', '[swap] One small, doable step.'], ['Private by default', '[swap] Your notes stay yours.']] },
+    metrics: [['—', '[swap] concept stage'], ['—', '[swap] prototype next'], ['—', '[swap] user tests planned']],
+    learnings: ['[swap] Tone decides whether people come back.', '[swap] Privacy is a design feature.'], next: '[swap] Build a first working prototype.' },
+];
+
+// ─────────────────────────────────────────────────────────────
+//  "Desk" section: artifacts on the sand (wishlist, what I look for in a company, philosophy, Substack).
+//  "What I look for" comes from `wanted`; the Substack list comes from `thoughts`. Everything else is here.
+//  Placeholder text is marked [swap].
+// ─────────────────────────────────────────────────────────────
+export const desk = {
+  wishlist: {
+    title: 'My wishlist',
+    items: [
+      '[swap] Ship a product that people tell their friends about',
+      '[swap] Build a tool that helps someone breathe easier',
+      '[swap] Teach a workshop on designing with AI',
+      '[swap] Spend a month working from a coastline',
+      '[swap] Publish my first long-form essay',
+    ],
+  },
+  philosophy: {
+    design: { title: 'Design philosophy', lines: ['[swap] Make it obvious, then make it kind.', '[swap] Prototype early, in code if possible.', '[swap] Calm is a feature.'] },
+    life: { title: 'Life philosophy', lines: ['[swap] Walk more than you scroll.', '[swap] Stay curious, stay small, stay generous.', '[swap] Rest is part of the work.'] },
+  },
+  written: { title: 'Things I’ve written', more: 'Read on Substack →' },
+  noteTitle: 'What I look for in a company',
+  quote: '[swap] Today I’m choosing the work that feels like me. Slow shores, sharp thinking.',
+};
+
+// ─────────────────────────────────────────────────────────────
+//  "A reminder to me and everyone": the card hidden under the sand. [swap] the message with your own.
+// ─────────────────────────────────────────────────────────────
+export const reminder = {
+  label: 'A reminder to me and everyone',
+  hint: 'Wipe the sand away',
+  message: '[swap] Slow is still moving. The good work is already on its way to you.',
+  sign: '— Rohit',
+  bury: 'bury it again',
+};
+
+content.reminder = reminder; // so modules can read it from `content`
+
+// Details inside the contact booklet. [swap] with your real ones. Email and links come from `contact` above.
+content.contact.card = {
+  status: 'Open to work',
+  statusNote: content.wanted.note,
+  phone: '[swap] +91 00000 00000',
+  location: '[swap] City, India',
+  timezone: 'IST · UTC+5:30',
+  reply: '[swap] Within 24 hours',
+  mode: '[swap] Remote · Hybrid',
+  roles: 'Full-time · Freelance',
+};
