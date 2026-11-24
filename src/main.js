@@ -24,8 +24,13 @@ window.addEventListener('pointermove', (e) => { mouse.x = (e.clientX / innerWidt
 
 let cur = 0, intro = 0, entered = false, last = performance.now(), t0 = last;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const par = { x: 0, y: 0 };
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!reduce) { // mouse parallax (see the end of style.css)
+    par.x += (mouse.x - par.x) * Math.min(1, dt * 4); par.y += (mouse.y - par.y) * Math.min(1, dt * 4);
+    const rs = document.documentElement.style; rs.setProperty('--px', par.x.toFixed(4)); rs.setProperty('--py', par.y.toFixed(4));
+  }
   const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
   const target = Math.min(1, Math.max(0, scrollY / max));
   cur += (target - cur) * (reduce ? 1 : Math.min(1, dt * 3.2));
@@ -33,6 +38,7 @@ function frame(now) {
   world.update(cur, (now - t0) / 1000, dt, mouse, entered ? 1 - Math.pow(1 - intro, 3) : 0);
   updateClock(cur);
   Ad += (At - Ad) * Math.min(1, dt * 4.5); Bd += (Bt - Bd) * Math.min(1, dt * 4.5); ai?.update(Ad, Bd); Cd += (Ct - Cd) * Math.min(1, dt * 4.5); desk?.update(Bd, Cd); Dd += (Dt - Dd) * Math.min(1, dt * 4.5); remind?.update(Cd, Dd); contact?.update(Dd); layoutWorld();
+  Nd += (Nt - Nd) * (reduce ? 1 : Math.min(1, dt * 5)); applyNote(Nd);
   sandUI(shells.progress());
   if (cur > 0.8) audio.setNight((cur - 0.8) / 0.2);
   requestAnimationFrame(frame);
@@ -78,41 +84,34 @@ function reveal() {
   setTimeout(() => { video.pause(); tv.pause(); intro.remove(); }, 2000);
 }
 
-// The note is a toggle: scrolling down dismisses it, and scrolling back up at the very top brings it back.
-const noteEl = $('note'), B = document.body;
-let noteTimer = 0, peelTimer = 0;
-const DOWN_KEYS = [' ', 'ArrowDown', 'PageDown', 'End', 'Enter'], UP_KEYS = ['ArrowUp', 'PageUp', 'Home'];
-let touchY = 0;
-const wantsDown = (e) => e.type === 'wheel' ? e.deltaY > 0 : e.type === 'touchmove' ? e.touches[0].clientY < touchY - 6 : DOWN_KEYS.includes(e.key);
-const wantsUp = (e) => e.type === 'wheel' ? e.deltaY < 0 : e.type === 'touchmove' ? e.touches[0].clientY > touchY + 6 : UP_KEYS.includes(e.key);
+// ── About-me note: a scroll-driven timeline Nt (0..1). Down: the blur fades in first, then the page peels in on further
+//    scroll; keep scrolling and the page peels away first, and only then does the blur lift to reveal the sand page.
+//    Scrolling back up plays it in reverse. ──
+const noteEl = $('note'), nveil = $('nveil'), B = document.body;
+const DOWN_KEYS = [' ', 'ArrowDown', 'PageDown', 'Enter'], UP_KEYS = ['ArrowUp', 'PageUp'];
 const EV = ['wheel', 'touchstart', 'touchmove', 'keydown'];
-const onTouchStart = (e) => { touchY = e.touches[0].clientY; };
-
-function showNote(back = false) {
-  if (noteShown && !back) return; noteShown = true;
-  clearTimeout(noteTimer);
-  B.classList.remove('note-out'); void noteEl.offsetWidth; B.classList.add('note-on'); B.classList.toggle('note-back', back);
-  peel.set(1); clearTimeout(peelTimer);
-  peelTimer = setTimeout(() => peel.animate(1, 0, reduce ? 0 : 1800), reduce ? 0 : back ? 300 : 1100); // lay the page down
-  if (back) B.classList.add('locked');
-  const onDown = (e) => {
-    if (e.type === 'touchstart') return onTouchStart(e);
-    if (wantsDown(e)) dismissNote();
-  };
-  const off = () => { EV.forEach((t) => removeEventListener(t, onDown)); noteEl.removeEventListener('click', dismissNote); };
-  dismissNote = () => {
-    off(); noteEl.style.pointerEvents = 'none'; clearTimeout(peelTimer); peel.animate(peel.value(), 1, reduce ? 0 : 1500); // peel the page away
-    B.classList.replace('note-on', 'note-out'); B.classList.add('sand-on'); shells.show(); // land on the sand page; scrolling stays locked (hero comes later via reveal())
-    noteTimer = setTimeout(armReopen, 1800);
-  };
-  noteTimer = setTimeout(() => {
-    EV.forEach((t) => addEventListener(t, onDown, { passive: true }));
-    noteEl.style.pointerEvents = 'auto'; noteEl.addEventListener('click', dismissNote);
-  }, reduce ? 300 : back ? 1900 : 3900); // ignore input while the note is still arriving
+let Nt = 0, Nd = 0, lastN = -1, noteStarted = false, touchY = 0;
+const NOTE = { blurIn: 0.15, pageIn: [0.15, 0.45], pageOut: [0.65, 0.85], blurOut: [0.85, 1.0], sand: 0.8 };
+function applyNote(N) {
+  if (Math.abs(N - lastN) < 0.0003) return; lastN = N;
+  const ss = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  const blur = ss(N / NOTE.blurIn) * (1 - ss((N - NOTE.blurOut[0]) / (NOTE.blurOut[1] - NOTE.blurOut[0])));
+  const pin = ss((N - NOTE.pageIn[0]) / (NOTE.pageIn[1] - NOTE.pageIn[0])), pout = ss((N - NOTE.pageOut[0]) / (NOTE.pageOut[1] - NOTE.pageOut[0]));
+  nveil.style.opacity = blur.toFixed(3);
+  nveil.style.setProperty('--hint', (ss((N - 0.05) / 0.08) * (1 - ss((N - 0.17) / 0.05))).toFixed(3)); // "scroll" cue while only the blur is showing
+  peel.set(1 - pin * (1 - pout), pout);                                                                      // 1 = peeled away, 0 = flat page
+  const sandOn = N > NOTE.sand;                                                                        // the sand page appears under the lifting blur
+  if (sandOn && !B.classList.contains('sand-on')) { B.classList.add('sand-on'); shells.show(); }
+  else if (!sandOn) B.classList.remove('sand-on');
 }
-let dismissNote = () => {};
 
-// Sand page: scrolling scrubs a 0..1 "spread" value (heap → ring, postcard revealed). Scrolling up at 0 reopens the note.
+function startNote() {
+  if (noteStarted) return; noteStarted = true;
+  Nt = NOTE.blurIn;                                                                                    // the blur arrives on its own as the clip ends
+  EV.forEach((t) => addEventListener(t, onScrub, { passive: true }));
+}
+
+// Sand page: scrolling scrubs a 0..1 "spread" value (heap → ring, postcard revealed).
 const clamp01 = (x) => Math.min(1, Math.max(0, x)), easeOut = (x) => 1 - Math.pow(1 - x, 3);
 let lastP = -1; const pcEls = [...document.querySelectorAll('#postcard [data-a]')];
 function sandUI(P) {
@@ -120,45 +119,36 @@ function sandUI(P) {
   $('postcard').classList.toggle('live', P > 0.9 && At < 0.02);
   pcEls.forEach((el) => el.style.setProperty('--t', easeOut(clamp01((P - +el.dataset.a) / 0.4)).toFixed(4)));
 }
-function armReopen() {
-  const onUp = (e) => {
-    if (e.type === 'touchstart') return onTouchStart(e);
-    if (B.classList.contains('cs-on') || remind?.busy()) return;
-    if (Dt > 0.001 || Ct > 0.001 || Bt > 0.001 || At > 0.001 || shells.target() > 0.001 || shells.atZeroFor() < 450 || !wantsUp(e)) return; // only a deliberate pull once fully gathered
-    off(); showNote(true);
-  };
-  const onScrub = (e) => {
-    if (B.classList.contains('cs-on') || remind?.busy()) return;
-    let d = 0;
-    if (e.type === 'wheel') d = e.deltaY / 1500;
-    else if (e.type === 'touchmove') { d = (touchY - e.touches[0].clientY) / 700; touchY = e.touches[0].clientY; }
-    else if (e.type === 'keydown') {
-      if (e.key === 'Home' || e.key === 'End') d = e.key === 'End' ? 1 : -1;
-      d = DOWN_KEYS.includes(e.key) ? 0.2 : UP_KEYS.includes(e.key) ? -0.2 : 0;
-    }
-    if (!d) return;
-    if (e.type === 'keydown' && e.key === 'End') { shells.setTarget(1); At = 1; Bt = 1; Ct = 1; Dt = 1; return; }
-    if (e.type === 'keydown' && e.key === 'Home') { Dt = 0; Ct = 0; Bt = 0; At = 0; shells.setTarget(0); return; }
-    const k = (v) => Math.min(1, Math.max(0, v));
-    if (Ct >= 0.999 && (d > 0 || Dt > 0.001)) Dt = k(Dt + d * 0.9);                       // contact booklet
-    else if (Bt >= 0.999 && (d > 0 || Ct > 0.001)) Ct = k(Ct + d * 0.9);                       // the buried reminder
-    else if (At >= 0.999 && (d > 0 || Bt > 0.001)) Bt = k(Bt + d * 0.9);                       // desk with the paper artifacts
-    else if (shells.target() >= 0.999 && (d > 0 || At > 0.001)) At = k(At + d * 0.9);     // AI newspaper
-    else shells.setTarget(shells.target() + d);
-  };
-  const off = () => EV.forEach((t) => { removeEventListener(t, onUp); removeEventListener(t, onScrub); });
-  EV.forEach((t) => addEventListener(t, onUp, { passive: true }));   // registered first, so it sees the value from before this gesture
-  EV.forEach((t) => addEventListener(t, onScrub, { passive: true }));
+function onScrub(e) {
+  if (e.type === 'touchstart') { touchY = e.touches[0].clientY; return; }
+  if (B.classList.contains('cs-on') || B.classList.contains('lab-on') || remind?.busy()) return;
+  let d = 0;
+  if (e.type === 'wheel') d = e.deltaY / 1500;
+  else if (e.type === 'touchmove') { d = (touchY - e.touches[0].clientY) / 700; touchY = e.touches[0].clientY; }
+  else if (e.type === 'keydown') {
+    if (e.key === 'End') { Nt = 1; shells.setTarget(1); At = 1; Bt = 1; Ct = 1; Dt = 1; return; }
+    if (e.key === 'Home') { Dt = 0; Ct = 0; Bt = 0; At = 0; shells.setTarget(0); Nt = NOTE.blurIn; return; }
+    d = DOWN_KEYS.includes(e.key) ? 0.2 : UP_KEYS.includes(e.key) ? -0.2 : 0;
+  }
+  if (!d) return;
+  const k = (v) => Math.min(1, Math.max(0, v));
+  if (Nt < 0.999) Nt = k(Nt + d * 0.7);                                                                // the About-me note
+  else if (d < 0 && shells.target() <= 0.001 && At <= 0.001 && shells.atZeroFor() > 350) Nt = k(Nt + d * 0.7); // back up into the note
+  else if (Ct >= 0.999 && (d > 0 || Dt > 0.001)) Dt = k(Dt + d * 0.9);                                // contact booklet
+  else if (Bt >= 0.999 && (d > 0 || Ct > 0.001)) Ct = k(Ct + d * 0.9);                                // the buried reminder
+  else if (At >= 0.999 && (d > 0 || Bt > 0.001)) Bt = k(Bt + d * 0.9);                                // desk with the paper artifacts
+  else if (shells.target() >= 0.999 && (d > 0 || At > 0.001)) At = k(At + d * 0.9);                   // AI newspaper
+  else shells.setTarget(shells.target() + d);                                                          // shells spread
 }
 function enter() {
   if (leaving || entered) return; leaving = true;
   audio.toggle(true);
-  if (reduce || tv.error || tv.readyState < 2) return showNote();
+  if (reduce || tv.error || tv.readyState < 2) return startNote();
   $('intro').classList.add('go');
-  tv.play().catch(() => showNote());
-  tv.addEventListener('timeupdate', () => { if (tv.duration && tv.duration - tv.currentTime <= 3) showNote(); });
-  tv.addEventListener("ended", () => showNote());
-  tv.addEventListener("error", () => showNote());
+  tv.play().catch(() => startNote());
+  tv.addEventListener('timeupdate', () => { if (tv.duration && tv.duration - tv.currentTime <= 3) startNote(); });
+  tv.addEventListener("ended", () => startNote());
+  tv.addEventListener("error", () => startNote());
 }
 $('enter').addEventListener('click', enter);
 $('sound').addEventListener('click', () => audio.toggle());

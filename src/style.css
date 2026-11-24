@@ -294,6 +294,7 @@ body.cs-on .cs-win{transform:none;filter:none}
 .ai-bg-clear{opacity:0}
 .ai-paper{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;filter:drop-shadow(0 calc(8px + 26px * var(--lift,0)) calc(8px + 18px * var(--lift,0)) rgba(40,25,10,.38))}
 .ai-persp{width:100%;height:100%;perspective:1500px}
+.ai-strip{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0}
 .ai-sheet{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;padding:44px 40px 56px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07),inset 0 0 22px rgba(120,110,90,.10);color:#17171a;font-family:var(--serif);
   background:linear-gradient(112deg,#f3f3ee 0%,#fff 34%,#f6f6f1 66%,#ecece6 100%)}
@@ -474,3 +475,70 @@ body.cs-on .cs-win{transform:none;filter:none}
 /* plain sand pages between sections: breathing room in the scroll (mirrored, so the texture continues seamlessly) */
 .sand-spacer{position:fixed;inset:-2px 0;z-index:24;pointer-events:none;overflow:hidden;transform:translate3d(0,100vh,0)}
 .sand-spacer::before{content:"";position:absolute;inset:0;background:var(--sandbg);transform:scaleY(-1)}
+
+/* ── mouse parallax across the sand pages ──
+   --px / --py (−1..1, smoothed) are set per frame in main.js. The sand is the far layer: it drifts a little, horizontally
+   only (the pages are mirrored vertically, so a vertical shift would break the seams between them). Artifacts sit nearer
+   and drift more. The individual `translate` property is used so it composes with each element's own transform. */
+:root{--px:0;--py:0}
+#sand,#desk,#ai{background:none}
+#sand::before,#desk::before,#ai::before{content:"";position:absolute;inset:0 -24px;background:var(--sandbg);translate:calc(var(--px) * -8px) 0;pointer-events:none}
+.rm-base,.ct-sky{inset:0 -24px;translate:calc(var(--px) * -8px) 0}
+.sand-spacer::before{inset:0 -24px;translate:calc(var(--px) * -8px) 0}
+
+#postcard{translate:calc(var(--px) * -18px) calc(var(--py) * -12px)}
+#shells{translate:calc(var(--px) * -26px) calc(var(--py) * -18px)}
+.ai-photo,.ai-paper{translate:calc(var(--px) * -16px) calc(var(--py) * -11px)}
+.it{translate:calc(var(--px) * var(--d) * -5px) calc(var(--py) * var(--d) * -4px)}
+.rm-card{translate:calc(var(--px) * -14px) calc(var(--py) * -10px)}
+.ct-book{translate:calc(var(--px) * -12px) calc(var(--py) * -8px)}
+
+/* the About-me note has its own blur layer, driven by scroll progress (the popups keep using #veil) */
+#nveil{position:fixed;inset:0;z-index:25;background:rgba(6,9,14,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;pointer-events:none;--hint:0}
+#nveil::after{content:"scroll ↓";position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);font:500 11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:#fff6e6;opacity:var(--hint)}
+
+/* mouse parallax for the About-me screen: the note is the near layer, the blurred clip behind it the far one */
+#note{translate:calc(var(--px) * -16px) calc(var(--py) * -11px)}
+#transitionVideo,#introVideo{scale:1.035;translate:calc(var(--px) * -8px) calc(var(--py) * -6px)}
+
+/* the newspaper conforms to the chair: soft shading at the seat crease and along the diagonal fold over the lip, plus a few wrinkles */
+.face .drape{position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:
+    linear-gradient(163deg,transparent 14%,rgba(255,255,255,.14) 17.5%,rgba(30,20,8,.13) 20.5%,transparent 26%),
+    linear-gradient(201deg,transparent 0 41%,rgba(30,20,8,.04) 47%,rgba(30,20,8,.17) 53.5%,rgba(255,255,255,.12) 58.5%,transparent 65%),
+    linear-gradient(96deg,rgba(0,0,0,.07) 0,transparent 16%,rgba(255,255,255,.1) 38%,transparent 52%,rgba(0,0,0,.05) 72%,transparent 86%,rgba(0,0,0,.09) 100%)}
+.lab-item.hov{background:rgba(160,48,26,.07)}
+
+/* AI lab newspaper: click it → blur → a blown-up copy of the page whose rows open the case popup */
+#ai.live .face{cursor:zoom-in}
+body.lab-on #veil{opacity:1;transition-delay:0s;transition-duration:.7s}
+#aiZoom{position:fixed;inset:0;z-index:29;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility .45s}
+body.lab-on #aiZoom{opacity:1;visibility:visible;pointer-events:auto}
+.az-sheet{position:absolute;left:50%;top:50%;width:600px;height:846px;transform:translate(-50%,-50%) scale(calc(var(--z,1) * .82)) rotate(-1.5deg);transition:transform .9s cubic-bezier(.16,.84,.24,1);filter:drop-shadow(0 30px 40px rgba(0,0,0,.45)) drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+body.lab-on .az-sheet{transform:translate(-50%,-50%) scale(var(--z,1)) rotate(-.6deg)}
+.az-sheet .face{position:absolute;inset:0;transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;background:linear-gradient(115deg,#f1f0ea 0%,#fbfbf8 30%,#f7f6f1 62%,#eceae2 100%);border-radius:3px}
+.az-sheet .lab-item{cursor:pointer}
+
+.az-sheet .face::before,.az-sheet .lab-cta{display:none}   /* the blown-up page is flat: no centre fold, no call-to-action */
+/* sits wholly inside one of the sheet's strips (y 676–761 of 846) so no strip seam or clipped shadow can cut through it */
+.lab-cta{position:absolute;left:0;right:0;bottom:128px;display:flex;justify-content:center;pointer-events:none}
+.lab-cta span{display:inline-flex;align-items:center;gap:8px;height:34px;box-sizing:border-box;padding:0 22px;border-radius:99px;background:#a0301a;color:#fff6e6;font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.lab-cta span::after{content:"↗"}
+
+/* ── the buried reminder is a slate-grey stone with the message engraved into it ── */
+.rm-card{width:min(74vw,calc(66vh * .72));aspect-ratio:400/560;border-radius:11% 9% 12% 8% / 8% 7% 8% 9%;
+  background:
+    radial-gradient(110% 70% at 26% 10%,rgba(255,255,255,.2),transparent 58%),
+    radial-gradient(90% 60% at 82% 100%,rgba(0,0,0,.5),transparent 62%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.6 -.5'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.03 .04' numOctaves='3' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .28 -.07'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>"),
+    linear-gradient(158deg,#55575b,#2e3033 52%,#1b1c1f);
+  box-shadow:0 26px 46px -8px rgba(30,20,8,.6),0 3px 8px rgba(30,20,8,.4),inset 0 0 0 1.5px rgba(255,255,255,.07),inset 0 3px 7px rgba(255,255,255,.16),inset 0 -22px 38px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5cqw;padding:12cqw 10cqw}
+.rm-veins{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(225,225,220,.16);stroke-width:1.4;pointer-events:none}
+.rm-sun{position:relative;flex:none;width:max(30px,11cqw);height:max(30px,11cqw);border-radius:50%;border:.7cqw solid #bdb8ac;opacity:.85;box-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.7)}
+.rm-msg{position:static;margin:0;text-align:center;font:600 max(17px,7.2cqw)/1.5 'Instrument Sans',system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#cfcabd;
+  text-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.15),0 0 6px rgba(0,0,0,.35)}
+.rm-rule{width:22cqw;height:1.6px;background:#a9a498;opacity:.7;box-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
+.rm-sign{position:static;margin:0;font:600 max(24px,10.5cqw) 'Caveat',cursive;color:#c4bfb2;text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.14)}
+#remind.done .rm-card{transform:translate(-50%,-50%) rotate(-1.2deg) scale(1.03);box-shadow:0 34px 60px -8px rgba(30,20,8,.62),0 4px 10px rgba(30,20,8,.4),inset 0 0 0 1.5px rgba(255,255,255,.07),inset 0 3px 7px rgba(255,255,255,.16),inset 0 -22px 38px rgba(0,0,0,.55)}
+@media (max-aspect-ratio:1/1){.rm-card{width:min(86vw,calc(70vh * .72));padding:10cqw 8cqw}}

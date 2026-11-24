@@ -216,7 +216,7 @@ export function createShells(canvas) {
     const ang = (i / PLAN.length) * TAU + (rand() - 0.5) * 0.3;
     const pr = Math.sqrt(rand()), pa = rand() * TAU;
     return { root, blob, size, ang, rad: 0.92 + rand() * 0.2 + (rand() > 0.8 ? 0.12 : 0), spin: rand() * TAU, tiltX: (rand() - 0.5) * 0.16, tiltZ: (rand() - 0.5) * 0.16, delay: i * 0.085,
-      px: Math.cos(pa) * pr, pz: Math.sin(pa) * pr, pileTX: (rand() - 0.5) * 0.5, pileTZ: (rand() - 0.5) * 0.5, extra: (rand() - 0.5) * 5, stag: (i % 5) * 0.045, stack: i, kind };
+      px: Math.cos(pa) * pr, pz: Math.sin(pa) * pr, pileTX: (rand() - 0.5) * 0.12, pileTZ: (rand() - 0.5) * 0.12, extra: (rand() - 0.5) * 5, stag: (i % 5) * 0.045, stack: i, kind };
   });
 
   let base = 1, mx = 0, my = 0, t0 = 0, visible = false;
@@ -234,8 +234,9 @@ export function createShells(canvas) {
       u.s = base * 0.21 * it.size;
       u.fx = Math.cos(it.ang) * ring * it.rad * stretch; u.fz = Math.sin(it.ang) * ring * it.rad; // spread-out spot
       u.px = it.px * base * 0.2; u.pz = it.pz * base * 0.2;                                       // spot in the heap
-      u.py = it.stack * base * 0.011;
     });
+    // heap: each piece rests on the one below with real clearance (cumulative thickness), so nothing pokes through
+    let layer = 0; items.forEach((it) => { const u = it.root.userData; u.py = layer; layer += u.s * 0.3; });
   }
   addEventListener('resize', resize); resize();
   addEventListener('pointermove', (e) => { mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; });
