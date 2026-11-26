@@ -119,14 +119,20 @@ export function renderNote() {
     <div class="pl-shadow"><div class="pl-page" id="plPage">
       ${paper}
       <div class="note-body">
+        <i class="n-holes" aria-hidden="true"></i>
+        <svg class="n-star" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4c2 10 3 15 8 18 5-2 11-4 18-3-5 5-9 8-9 13 4 4 7 8 8 14-8-1-12-3-17 0-3 5-5 11-7 15-2-6-4-12-8-15-6-2-12-1-19 0 4-6 7-9 8-14-4-4-9-7-15-10 8-1 14 0 18-4 3-4 3-9 3-14z" fill="#b98763" opacity=".9"/></svg>
+        <figure class="n-pola"><svg class="n-pclip" viewBox="0 0 26 76" aria-hidden="true"><defs><linearGradient id="clipG" x1="0" x2="1"><stop offset="0" stop-color="#c9ced4"/><stop offset=".5" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8d939a"/></linearGradient></defs><path d="M4 62V15a9 9 0 0 1 18 0v43a6 6 0 0 1-12 0V22a3 3 0 0 1 6 0v28" fill="none" stroke="url(#clipG)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="n-shot"></div><figcaption><b>Goa, India</b><span>[swap] 00 Mon 0000</span></figcaption></figure>
         <p class="n-label">${a.label}</p>
         <h2 class="n-title">${a.title}</h2>
         ${a.paras.map((p) => `<p class="n-p">${p}</p>`).join('')}
         <dl class="n-facts">${a.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
         <p class="n-cue">scroll to continue ↓</p>
+        <svg class="n-flower" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 8c6-4 14 0 13 8 8-1 13 7 7 13 6 5 3 14-5 15-1 8-10 10-15 5-6 5-15 2-15-6-8-2-9-12-2-15-4-7 3-14 10-12 0-4 3-7 7-8z" fill="#b98763" opacity=".88"/><circle cx="30" cy="31" r="5" fill="#f3eed9"/></svg>
       </div>
       <div class="pl-cast"><i></i></div>
-    </div></div>
+    </div>
+    <i class="pl-roll" id="plRoll" aria-hidden="true"></i>
+</div>
     <div class="pl-fshadow"><div class="pl-flap" id="plFlap" aria-hidden="true">${paper}<div class="fs"><i></i></div></div></div>`;
 }
 

@@ -10,7 +10,7 @@ const BBOX = [471, 158, 959, 868]; // chair + its shadow inside the image (x, y,
 // The sheet's four corners in the image (px): top-left, top-right, bottom-right, bottom-left. The paper lies
 // like the reference photo: its top edge starts on the seat just below the back crease, and the sheet hangs over the
 // front lip so its lower part rests on the sand.
-const QUAD = [[858, 512], [1165, 575], [1081, 1010], [796, 950]];
+const QUAD = [[831, 496], [1177, 429], [1269, 760], [923, 827]];
 const PW = 600, PH = 846;   // the newspaper's own layout size in CSS px (the quad's proportions)
 // The sheet is cut into NS horizontal strips, each projected with its own homography, so the paper can bend: it lies on the
 // seat, folds over the chair's front lip along a diagonal, and hangs down onto the sand like a stray sheet of newspaper.
@@ -29,20 +29,20 @@ function stripClip(i) {
 }
 const sm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 // paper coordinates (u across 0..1, t down 0..1) → image px; k = how much the drape is applied (0 = flat sheet)
-function surf(u, t, k) {
-  const [TL, TR, BR, BL] = QUAD;
+function surf(u, t, k, m = 0) {
+  const [TL, TR, BR, BL] = QUAD.map((q, i) => [q[0] * (1 - m) + TQ[i][0] * m, q[1] * (1 - m) + TQ[i][1] * m]);
+  k *= 1 - m;
   const x = (TL[0] * (1 - u) + TR[0] * u) * (1 - t) + (BL[0] * (1 - u) + BR[0] * u) * t;
   const y = (TL[1] * (1 - u) + TR[1] * u) * (1 - t) + (BL[1] * (1 - u) + BR[1] * u) * t;
-  const fold = 0.4 + 0.3 * u;                                   // the lip of the chair crosses the sheet diagonally
-  const hang = sm((t - fold) / 0.3);                            // 0 on the seat → 1 once it hangs over the edge
-  const arc = Math.exp(-(((t - fold) / 0.09) ** 2));            // the rounded edge it bends around
-  const side = Math.sin(Math.PI * t);
-  const back = 1 - sm(t / 0.22);                                // the top of the sheet leans back against the backrest
-  const dx = -30 * hang + 9 * side * u * u - 7 * side * (1 - u) ** 2 - 5 * arc + 6 * Math.sin(u * 3.1 + t * 4) * t - 6 * back;
-  const dy = 44 * hang - 15 * side * u * u * (1 - hang) + 6 * arc * (1 - u) + 7 * Math.sin(u * 5 + 1) * sm((t - 0.65) / 0.35) - 30 * back * (0.6 + 0.4 * u);
+  // a sheet left on the seat: lying almost flat, one lower corner sagging a little into the cushion and the edges
+  // rising and falling in slow, smooth waves (no creases, so no fold lines)
+  const sag = sm((t - 0.35) / 0.65) * (0.35 + 0.65 * (1 - u));                 // the lower-left of the sheet settles into the cushion
+  const dx = -7 * sag + 5 * Math.sin(u * 2.6 + t * 2.2) * t - 4 * (1 - t) * u;
+  const dy = 17 * sag + 6 * Math.sin(u * 3.1 + 0.8) * Math.sin(t * 2.4 + 0.4) - 5 * (1 - t) * (1 - u) * 0;
   return [x + dx * k, y + dy * k];
 }
 
+let TQ = QUAD;   // where the sheet goes when it is shown flat and upfront (image px, set in layout)
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x) => x * x * (3 - 2 * x), easeOut = (x) => 1 - Math.pow(1 - x, 3);
 
@@ -102,11 +102,11 @@ export function createAI({ onOpen }) {
   const bgs = [...root.querySelectorAll('.ai-bg')];
   const paper = root.querySelector('#aiPaper'), sheets = [...root.querySelectorAll('.ai-sheet')], strips = [...root.querySelectorAll('.ai-strip')];
   paper.style.width = PW + 'px'; paper.style.height = PH + 'px';
-  let ox = 0, oy = 0, sc = 1, drape = 1;
+  let ox = 0, oy = 0, sc = 1, drape = 1, up = 0;
   function place() {
     strips.forEach((el, i) => {
       const t0 = i / NS, t1 = (i + 1) / NS, y0 = t0 * PH, y1 = t1 * PH;
-      const dst = [surf(0, t0, drape), surf(1, t0, drape), surf(1, t1, drape), surf(0, t1, drape)].map(([x, y]) => [ox + x * sc, oy + y * sc]);
+      const dst = [surf(0, t0, drape, up), surf(1, t0, drape, up), surf(1, t1, drape, up), surf(0, t1, drape, up)].map(([x, y]) => [ox + x * sc, oy + y * sc]);
       el.style.transform = toMatrix3d(solveH([[0, y0], [PW, y0], [PW, y1], [0, y1]], dst));
     });
   }
@@ -117,6 +117,8 @@ export function createAI({ onOpen }) {
     const cx = W * (W / H > 1.15 ? 0.44 : 0.5);                                   // nudged to the left on wide screens
     ox = cx - (BBOX[0] + BBOX[2] / 2) * s; oy = H / 2 - (BBOX[1] + BBOX[3] / 2) * s; sc = s;
     for (const b of bgs) Object.assign(b.style, { width: IMG_W * s + 'px', height: IMG_H * s + 'px', left: ox + 'px', top: oy + 'px' });
+    const z = Math.min((H * 0.9) / PH, (W * 0.94) / PW), w = PW * z, h = PH * z, x0 = (W - w) / 2, y0 = (H - h) / 2;
+    TQ = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]].map(([x, y]) => [(x - ox) / sc, (y - oy) / sc]);
     place();
   }
   addEventListener('resize', layout); layout();
@@ -131,35 +133,63 @@ export function createAI({ onOpen }) {
   addEventListener('resize', fit); fit();
   const openZoom = () => { zoom.setAttribute('aria-hidden', 'false'); B.classList.add('lab-on'); };
   const closeZoom = () => { zoom.setAttribute('aria-hidden', 'true'); B.classList.remove('lab-on'); };
-  root.addEventListener('click', (e) => { if (root.classList.contains('live') && document.elementsFromPoint(e.clientX, e.clientY).some((n) => n.classList?.contains('face'))) openZoom(); });
+  root.addEventListener('click', (e) => { if (!root.classList.contains('live')) return; const b = document.elementsFromPoint(e.clientX, e.clientY).find((n) => n.classList?.contains('lab-item')); if (b) onOpen(+b.dataset.i, b); });
   zoom.addEventListener('click', (e) => {
     const b = e.target.closest('.lab-item'); if (b) return onOpen(+b.dataset.i, b);
     if (!az.contains(e.target) || e.target === az) closeZoom();                       // click outside the sheet closes it
   });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && B.classList.contains('lab-on') && !B.classList.contains('cs-on')) closeZoom(); });
-  // an experiment's row spans several strips: hover all of its copies together
-  const hov = (e, on) => { const b = e.target.closest?.('.lab-item'); if (b) root.querySelectorAll(`.lab-item[data-i="${b.dataset.i}"]`).forEach((x) => x.classList.toggle('hov', on)); };
-  root.addEventListener('pointerover', (e) => hov(e, true)); root.addEventListener('pointerout', (e) => hov(e, false));
+  // Hovering an experiment shows its landscape thumbnail, which glides after the pointer (fades/scales in and out smoothly)
+  const tn = document.createElement('div'); tn.className = 'lab-thumb'; tn.setAttribute('aria-hidden', 'true');
+  tn.innerHTML = items.map((it, i) => `<div class="lt-img lt-${i % 4}" ${it.img ? `style="background-image:url(${it.img})"` : ''}>${it.img ? '' : `<b>${it.title}</b><em>[swap] thumbnail · 16:10</em>`}</div>`).join('');
+  document.body.appendChild(tn);
+  const tl = [...tn.children];
+  let tx = 0, ty = 0, cx = 0, cy = 0, tOn = false, tRaf = 0, tIdx = -1;
+  const TW = () => tn.offsetWidth, TH = () => tn.offsetHeight;
+  const goal = () => { const w = TW(), h = TH(); let x = tx + 26, y = ty - h / 2; if (x + w > innerWidth - 12) x = tx - w - 26; return [Math.max(12, x), Math.min(innerHeight - h - 12, Math.max(12, y))]; };
+  const tick = () => {
+    const [gx, gy] = goal(); cx += (gx - cx) * 0.18; cy += (gy - cy) * 0.18;
+    tn.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
+    if (tOn || Math.abs(gx - cx) > 0.5) tRaf = requestAnimationFrame(tick); else tRaf = 0;
+  };
+  function showThumb(i) {
+    if (i !== tIdx) { tl.forEach((el, k) => el.classList.toggle('on', k === i)); tIdx = i; }
+    if (!tOn) { const [gx, gy] = goal(); cx = gx; cy = gy; tOn = true; tn.classList.add('show'); if (!tRaf) tick(); }
+  }
+  function hideThumb() { if (!tOn) return; tOn = false; tn.classList.remove('show'); tIdx = -1; }
+  // every strip's box covers the whole sheet, so the event target is not the row: find the row under the pointer by hit-testing (respects the clip-paths)
+  let hovI = -1;
+  const setHov = (i) => { if (i === hovI) return; hovI = i; root.querySelectorAll('.lab-item').forEach((x) => x.classList.toggle('hov', +x.dataset.i === i)); };
+  root.addEventListener('pointermove', (e) => {
+    tx = e.clientX; ty = e.clientY;
+    const b = root.classList.contains('live') && !document.body.classList.contains('cs-on') ? document.elementsFromPoint(tx, ty).find((n) => n.classList?.contains('lab-item')) : null;
+    if (b) { setHov(+b.dataset.i); showThumb(+b.dataset.i); } else { setHov(-1); hideThumb(); }
+  });
+  root.addEventListener('pointerleave', () => { setHov(-1); hideThumb(); });
+  root.addEventListener('click', () => hideThumb());
 
   let last = -1;
   const api = {
     // A: 0 (hidden) → 0.28 photo + paper arrive → 0.42 hold on the front page → 1 the gust flips it over
     update(A, B = 0) {
       const key = A + B * 7; if (Math.abs(key - last) < 0.0004) return; last = key;
-      const show = clamp(A / 0.45), F = clamp((A - 0.58) / 0.42), e = ease(F);
+      // A: 0–.3 the chair + paper arrive · .3–.55 it just rests on the seat (a few scrolls) · .55–.78 it flips over and comes upfront on the
+      //    experiments page · .78–.9 read / hover / click · .9–1 it lifts away
+      const show = clamp(A / 0.3), T = clamp((A - 0.55) / 0.23), M = ease(T), X = ease(clamp((A - 0.9) / 0.1)), F = T, e = ease(F);
       const z = `scale(${1.06 - 0.06 * easeOut(show)})`;
       for (const b of bgs) b.style.transform = z;
-      paper.style.opacity = easeOut(clamp((A - 0.3) / 0.2));
-      const flutter = Math.sin(F * Math.PI * 3.4) * (1 - F) * 7;            // the paper shivers in the gust
+      paper.style.opacity = (easeOut(clamp((A - 0.12) / 0.18)) * (1 - clamp(X * 1.5))).toFixed(3);
+      paper.style.transform = X > 0 ? `translateY(${(-X * innerHeight * 0.85).toFixed(1)}px) rotate(${(X * 5).toFixed(2)}deg)` : '';
+      const flutter = Math.sin(F * Math.PI * 3.4) * (1 - F) * 5;            // the paper shivers as it turns
       const angle = 180 * e + flutter;
-      const lift = Math.sin(F * Math.PI) * 120;                              // lifts off the sand as it turns
+      const lift = Math.sin(F * Math.PI) * 120;                              // lifts toward you as it turns
       const drop = (1 - easeOut(show)) * -60;
-      const tf = `translateZ(${lift + drop}px) rotateY(${angle}deg) rotateZ(${Math.sin(F * Math.PI) * -5}deg)`, sh = (Math.abs(Math.sin(angle * Math.PI / 180)) * 0.5).toFixed(3);
+      const tf = `translateZ(${lift + drop}px) rotateY(${angle}deg) rotateZ(${Math.sin(F * Math.PI) * -3}deg)`, sh = (Math.abs(Math.sin(angle * Math.PI / 180)) * 0.5).toFixed(3);
       for (const sheet of sheets) { sheet.style.transform = tf; sheet.style.setProperty('--shade', sh); }
-      const k = 1 - sm(Math.sin(F * Math.PI) * 2.2);                         // it relaxes flat while the gust has it in the air
-      if (Math.abs(k - drape) > 0.004) { drape = k; place(); }
-      paper.style.setProperty('--lift', (Math.sin(F * Math.PI)).toFixed(3));
-      const live = A > 0.97 && B < 0.02; root.classList.toggle('live', live); if (!live && document.body.classList.contains('lab-on')) closeZoom();
+      const kk = 1 - sm(Math.sin(F * Math.PI) * 2.2);
+      if (Math.abs(M - up) > 0.003 || Math.abs(kk - drape) > 0.004) { up = M; drape = kk; place(); }
+      paper.style.setProperty('--lift', Math.max(Math.sin(F * Math.PI), M * 0.6).toFixed(3));
+      const live = F >= 0.999 && M > 0.99 && A < 0.91 && B < 0.02; root.classList.toggle('live', live); if (!live) hideThumb(); if (!live && document.body.classList.contains('lab-on')) closeZoom();
     },
   };
   return api;

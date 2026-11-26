@@ -122,7 +122,7 @@ h3{font:500 24px/1.1 var(--serif);margin-bottom:6px}
 #introFallback{position:absolute;inset:0;background:linear-gradient(#141c4a 0%,#5b4a8f 45%,#ff9b6a 72%,#ffd7a0 100%)}
 #transitionVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1.6s cubic-bezier(.4,0,.2,1),transform 9s cubic-bezier(.2,.6,.2,1);pointer-events:none}
 #intro.go #transitionVideo{opacity:1;transform:scale(1)}
-#intro.go #enter{opacity:0;visibility:hidden;pointer-events:none}
+#intro.go #enter,#intro.go #introMute{opacity:0;visibility:hidden;pointer-events:none}
 #intro.finish{transition:opacity 1.8s cubic-bezier(.4,0,.2,1),visibility 1.8s}
 #introFallback[hidden],#introVideo[hidden]{display:none}
 .i-sun{position:absolute;left:50%;top:70%;width:min(30vw,240px);aspect-ratio:1;margin-left:calc(min(30vw,240px)/-2);border-radius:50%;background:radial-gradient(#fff6d8,#ffd27a 60%,#ff9a5a);box-shadow:0 0 120px 40px rgba(255,170,100,.55);animation:rise 3.4s cubic-bezier(.2,.7,.2,1) forwards}
@@ -156,9 +156,9 @@ h3{font:500 24px/1.1 var(--serif);margin-bottom:6px}
 /* ── about-me paper note ── */
 #veil{position:fixed;inset:0;z-index:25;background:rgba(6,9,14,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;pointer-events:none;transition:opacity 1.6s ease}
 body.note-on #veil{opacity:1;transition-delay:.5s}
-#note{position:fixed;left:50%;top:50%;z-index:26;width:min(88vw,600px);transform:translate(-50%,-50%) rotate(-1.1deg);visibility:hidden;pointer-events:none}
+#note{position:fixed;left:50%;top:50%;z-index:26;width:min(88vw,640px,calc(92vh));transform:translate(-50%,-50%) rotate(-1.1deg);visibility:hidden;pointer-events:none}
 .pl-shadow{position:relative;width:100%;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45)) drop-shadow(0 4px 8px rgba(0,0,0,.3))}
-.pl-page{position:relative;display:flex;max-height:88vh;width:100%}
+.pl-page{position:relative;display:flex;max-height:96vh;width:100%}
 .pl-fshadow{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 12px 16px rgba(0,0,0,.4))}
 .pl-flap{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;pointer-events:none;will-change:transform,clip-path}
 .pl-flap .note-paper{filter:brightness(.93) saturate(.9)}
@@ -468,8 +468,6 @@ body.cs-on .cs-win{transform:none;filter:none}
 @media (prefers-reduced-motion:reduce){.cloud{animation:none}}
 
 /* real-newspaper details: the centre fold, a soft light falloff, and a lifted corner highlight */
-.face::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px;pointer-events:none;z-index:2;
-  background:linear-gradient(transparent,rgba(60,50,30,.09) 46%,rgba(255,255,255,.45) 52%,rgba(60,50,30,.04) 60%,transparent)}
 .face.front,.face.back{background:linear-gradient(115deg,#f1f0ea 0%,#fbfbf8 30%,#f7f6f1 62%,#eceae2 100%)}
 
 /* plain sand pages between sections: breathing room in the scroll (mirrored, so the texture continues seamlessly) */
@@ -485,6 +483,10 @@ body.cs-on .cs-win{transform:none;filter:none}
 #sand::before,#desk::before,#ai::before{content:"";position:absolute;inset:0 -24px;background:var(--sandbg);translate:calc(var(--px) * -8px) 0;pointer-events:none}
 .rm-base,.ct-sky{inset:0 -24px;translate:calc(var(--px) * -8px) 0}
 .sand-spacer::before{inset:0 -24px;translate:calc(var(--px) * -8px) 0}
+.sand-spacer.land{opacity:0;transition:opacity .5s ease}
+body.sand-on .sand-spacer.land{opacity:1}
+#sand{transition-duration:.5s;transition-delay:0s}
+body.sand-on #intro{visibility:hidden;transition:visibility 0s linear .6s}   /* once the sand covers everything, the beach clip is gone for good */
 
 #postcard{translate:calc(var(--px) * -18px) calc(var(--py) * -12px)}
 #shells{translate:calc(var(--px) * -26px) calc(var(--py) * -18px)}
@@ -495,7 +497,7 @@ body.cs-on .cs-win{transform:none;filter:none}
 
 /* the About-me note has its own blur layer, driven by scroll progress (the popups keep using #veil) */
 #nveil{position:fixed;inset:0;z-index:25;background:rgba(6,9,14,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;pointer-events:none;--hint:0}
-#nveil::after{content:"scroll ↓";position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);font:500 11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:#fff6e6;opacity:var(--hint)}
+#nveil::after{display:none;content:"scroll ↓";position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);font:500 11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:#fff6e6;opacity:var(--hint)}
 
 /* mouse parallax for the About-me screen: the note is the near layer, the blurred clip behind it the far one */
 #note{translate:calc(var(--px) * -16px) calc(var(--py) * -11px)}
@@ -503,10 +505,7 @@ body.cs-on .cs-win{transform:none;filter:none}
 
 /* the newspaper conforms to the chair: soft shading at the seat crease and along the diagonal fold over the lip, plus a few wrinkles */
 .face .drape{position:absolute;inset:0;pointer-events:none;z-index:3;
-  background:
-    linear-gradient(163deg,transparent 14%,rgba(255,255,255,.14) 17.5%,rgba(30,20,8,.13) 20.5%,transparent 26%),
-    linear-gradient(201deg,transparent 0 41%,rgba(30,20,8,.04) 47%,rgba(30,20,8,.17) 53.5%,rgba(255,255,255,.12) 58.5%,transparent 65%),
-    linear-gradient(96deg,rgba(0,0,0,.07) 0,transparent 16%,rgba(255,255,255,.1) 38%,transparent 52%,rgba(0,0,0,.05) 72%,transparent 86%,rgba(0,0,0,.09) 100%)}
+  background:linear-gradient(120deg,rgba(0,0,0,.05) 0,transparent 30%,rgba(255,255,255,.08) 55%,transparent 70%,rgba(0,0,0,.06) 100%)}
 .lab-item.hov{background:rgba(160,48,26,.07)}
 
 /* AI lab newspaper: click it → blur → a blown-up copy of the page whose rows open the case popup */
@@ -542,3 +541,103 @@ body.lab-on .az-sheet{transform:translate(-50%,-50%) scale(var(--z,1)) rotate(-.
 .rm-sign{position:static;margin:0;font:600 max(24px,10.5cqw) 'Caveat',cursive;color:#c4bfb2;text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.14)}
 #remind.done .rm-card{transform:translate(-50%,-50%) rotate(-1.2deg) scale(1.03);box-shadow:0 34px 60px -8px rgba(30,20,8,.62),0 4px 10px rgba(30,20,8,.4),inset 0 0 0 1.5px rgba(255,255,255,.07),inset 0 3px 7px rgba(255,255,255,.16),inset 0 -22px 38px rgba(0,0,0,.55)}
 @media (max-aspect-ratio:1/1){.rm-card{width:min(86vw,calc(70vh * .72));padding:10cqw 8cqw}}
+/* About-me: ruled notebook page (same torn border) with a perforation strip, a clipped black-photo polaroid and brown doodles */
+.note-body{position:relative;padding:clamp(30px,5vw,40px) clamp(30px,5vw,50px) clamp(30px,5vw,40px) clamp(54px,9vw,78px)}
+.note-body::before{content:"";position:absolute;inset:22px 22px 22px 20px;background:repeating-linear-gradient(transparent 0 25px,rgba(107,45,27,.15) 25px 26px);pointer-events:none}
+.note-body>*{position:relative}
+.n-holes{position:absolute!important;left:clamp(24px,4.4vw,34px);top:26px;bottom:26px;width:15px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='15' height='29'><rect width='15' height='15' rx='3' fill='%23231a15'/></svg>") repeat-y}
+.n-pola{margin:0 0 12px clamp(0px,1.4vw,8px);width:50%;background:#f3f2ee;padding:3.4% 3.4% 3.4%;rotate:-3deg;box-shadow:0 5px 14px rgba(60,35,15,.3)}
+.n-shot{aspect-ratio:16/10;background:linear-gradient(145deg,#232323,#060606)}
+.n-pclip{position:absolute!important;left:18%;top:-26px;width:22px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.n-star{position:absolute!important;right:clamp(22px,4vw,34px);top:clamp(22px,4vw,30px);width:clamp(40px,8vw,58px)}
+.n-flower{position:absolute!important;left:clamp(46px,8vw,70px);bottom:clamp(14px,2.6vw,22px);width:clamp(34px,6.5vw,46px)}
+@media (max-width:700px){.n-pola{width:44%}.n-title{margin-bottom:12px}.n-p{margin-bottom:8px}}
+/* polaroid: portrait, floated right so the text wraps beside it; left-aligned text reads best next to a float */
+.note-body{text-align:left}
+.n-pola{float:right;width:35%;margin:2px 0 12px 20px;padding:5% 5% 0;rotate:3.5deg;background:#f5f4f0;box-shadow:0 6px 16px rgba(60,35,15,.32),0 1px 2px rgba(60,35,15,.2)}
+.n-shot{aspect-ratio:4/5}
+.n-pola figcaption{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9% 0 10%;font-family:'Caveat',cursive;color:#3f3a35;text-align:center;line-height:1}
+.n-pola figcaption b{font-weight:700;font-size:clamp(17px,2.9vw,22px)}
+.n-pola figcaption span{font-weight:500;font-size:clamp(14px,2.3vw,17px);opacity:.75}
+.n-pclip{position:absolute!important;left:50%;top:-30px;width:24px;translate:-50% 0;rotate:-4deg;filter:drop-shadow(1px 2px 1.5px rgba(0,0,0,.4));z-index:2}
+.n-star{right:clamp(22px,4vw,34px)!important;top:auto!important;bottom:clamp(20px,3.6vw,30px)}
+.n-label,.n-title{text-align:left}
+.n-facts{margin-left:0;max-width:none;clear:both}
+.n-cue{clear:both}
+@media (max-width:700px){.n-pola{width:38%;margin-left:14px}}
+.n-pola figcaption span{white-space:nowrap;font-size:clamp(13px,2.1vw,16px)}
+.n-pclip{width:28px;top:-34px}
+.n-cue{text-align:center}
+.n-star{bottom:14px!important}.n-flower{bottom:14px!important}
+/* About note scales with its own width (cqw; px floors keep phones readable), and the sheet grows on big screens */
+#note{width:min(88vw,1000px,calc(86vh))}
+.pl-page{container-type:inline-size}
+.note-body{padding:max(30px,6cqw) max(30px,7.4cqw) max(62px,11cqw) max(54px,11.4cqw)}
+.note-body::before{inset:3.4cqw 3.4cqw 3.4cqw 3.1cqw;background:repeating-linear-gradient(transparent 0 calc(4.06cqw - 1px),rgba(107,45,27,.15) calc(4.06cqw - 1px) 4.06cqw)}
+.n-holes{left:max(24px,5.1cqw);top:4cqw;bottom:4cqw;width:max(15px,2.34cqw);background-size:100% max(29px,4.5cqw)}
+.n-label{font-size:max(11px,2.03cqw);margin-bottom:1.6cqw}
+.n-title{font-size:max(36px,8.4cqw);margin-bottom:max(12px,2.8cqw)}
+.n-p{font-size:max(13px,2.34cqw);margin-bottom:max(8px,1.6cqw)}
+.n-facts{margin-top:max(14px,2.8cqw);gap:max(6px,.9cqw);padding-top:max(12px,2.2cqw)}
+.n-facts div{font-size:max(11px,1.9cqw)}
+.n-cue{font-size:max(10px,1.7cqw);margin-top:max(16px,3cqw)}
+.n-star{width:max(40px,8.4cqw);right:max(22px,4.4cqw)}
+.n-flower{width:max(34px,6.8cqw);left:max(46px,9.4cqw)}
+.n-pola{width:43%;margin:2px 0 max(10px,1.8cqw) max(14px,3cqw);padding:2.6% 2.6% 0}
+.n-pola figcaption{padding:5% 0 6%}
+.n-pola figcaption b{font-size:max(18px,3.6cqw)}
+.n-pola figcaption span{font-size:max(13px,2.6cqw)}
+.n-pclip{width:max(28px,4.4cqw);top:max(-34px,-5.3cqw)}
+@media (max-width:700px){.n-pola{width:44%;margin-left:14px}}
+
+/* hovering an experiment: a landscape thumbnail glides after the pointer */
+.lab-thumb{position:fixed;left:0;top:0;width:min(300px,42vw);aspect-ratio:16/10;z-index:27;pointer-events:none;border-radius:6px;overflow:hidden;background:#111;box-shadow:0 18px 40px rgba(20,12,4,.45),0 2px 6px rgba(20,12,4,.3);opacity:0;scale:.9;transition:opacity .28s ease,scale .38s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.lab-thumb.show{opacity:1;scale:1}
+.lt-img{position:absolute;inset:0;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:14px 16px;color:#fff;opacity:0;transition:opacity .3s ease}
+.lt-img.on{opacity:1}
+.lt-img b{font:700 22px/1.05 var(--serif);text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.lt-img em{font:500 9px var(--mono);letter-spacing:.14em;text-transform:uppercase;font-style:normal;opacity:.75}
+.lt-0{background-image:linear-gradient(135deg,#2a1230,#a0301a)}.lt-1{background-image:linear-gradient(135deg,#0f2a3a,#3b8f8a)}
+.lt-2{background-image:linear-gradient(135deg,#2b2b1a,#c28b2c)}.lt-3{background-image:linear-gradient(135deg,#1c1c2e,#6a5acd)}
+#ai.live .face{cursor:default}
+#ai.live .lab-item{cursor:pointer}
+
+/* intro: an audio on/off switch beside "Enter the Beach" (decides whether the ambient waves start when you enter) */
+.i-row{display:flex;align-items:center;justify-content:center;gap:12px}
+#introMute{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.12);color:inherit;display:grid;place-items:center;cursor:pointer;padding:0;opacity:0;visibility:hidden;pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .8s ease,transform .4s,visibility .8s,background .25s}
+#introMute.ready{opacity:1;visibility:visible;pointer-events:auto}
+#introMute:hover{transform:scale(1.06);background:rgba(255,246,230,.2)}
+#introMute svg{width:22px;height:22px}
+#introMute .sl{opacity:0;transition:opacity .2s}
+#introMute[aria-pressed=true] .sl{opacity:1}
+#introMute[aria-pressed=true] .w1{opacity:.25}
+
+/* the message bottle that waits on the blurred beach */
+#bottle{position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;opacity:0;visibility:hidden;pointer-events:none}
+.bt-btn{all:unset;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bt-btn:disabled{cursor:default}
+.bt-btn:focus-visible .bt-float{outline:2px solid rgba(255,246,230,.7);outline-offset:10px;border-radius:30px}
+.bt-float{position:relative;display:block;height:min(62vh,640px);aspect-ratio:442/1106;filter:drop-shadow(0 26px 30px rgba(0,0,0,.45));animation:btbob 6s ease-in-out infinite;transition:scale .5s cubic-bezier(.2,.8,.2,1)}
+.bt-btn:not(:disabled):hover .bt-float{scale:1.035}
+#bottle.opening .bt-float,#bottle.opened .bt-float{animation-play-state:paused}
+@keyframes btbob{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-10px) rotate(1.6deg)}}
+.bt-l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none;transform-origin:50.9% 68.7%}
+.bt-scroll{z-index:1}.bt-scroll.front{z-index:3}
+.bt-twine,.bt-rope{z-index:1}.bt-twine.front,.bt-rope.front{z-index:3}
+.bt-rope{inset:auto;width:auto;height:auto;position:absolute;pointer-events:none}
+.bt-body{z-index:2}
+.bt-cork{z-index:4;transform-origin:50% 90%}
+.bt-hint{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 13px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:#fff6e6;text-align:center;text-shadow:0 1px 10px rgba(0,0,0,.5);transition:opacity .5s ease}
+.bt-hint span{font-size:10.5px;opacity:.7;letter-spacing:.2em;animation:ncue 2.2s ease-in-out infinite}
+#bottle.opening .bt-hint,#bottle.opened .bt-hint{opacity:0}
+@media (prefers-reduced-motion:reduce){.bt-float{animation:none}}
+
+/* the paper roll the About page unrolls from */
+.pl-roll{position:absolute;display:none;top:-9px;height:calc(100% + 18px);pointer-events:none;z-index:3;border-radius:2px;
+  background:linear-gradient(90deg,#b3a177 0%,#e0d1ab 14%,#f5eed8 32%,#fdf9ec 46%,#eee4c6 62%,#cfc095 82%,#a39166 100%);box-shadow:inset 0 0 6px rgba(80,55,20,.25),calc(var(--sh,0px) * -.45) 0 var(--sh,0px) rgba(60,40,12,.3)}
+.pl-roll::before,.pl-roll::after{content:"";position:absolute;left:0;right:0;height:0;padding-bottom:max(7px,22%);border-radius:50%;
+  background:repeating-radial-gradient(ellipse at 50% 50%,#a38f63 0 1px,#f1e8cb 1px 3px);box-shadow:0 0 4px rgba(60,40,10,.35)}
+.pl-roll::before{top:0;transform:translateY(-50%)}
+.pl-roll::after{bottom:0;transform:translateY(50%)}
+.pl-roll i{display:none}
+.pl-shadow::after{content:none}

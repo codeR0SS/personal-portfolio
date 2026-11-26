@@ -26,7 +26,12 @@ body{background:#0a100e}#intro{position:fixed;inset:0;z-index:20;background:#0a1
     <p class="i-line">a quiet beach, somewhere in Goa</p>
   </div>
   <div class="i-ui">
-    <button id="enter" disabled>Enter the Beach</button>
+    <div class="i-row">
+      <button id="enter" disabled>Enter the Beach</button>
+      <button id="introMute" type="button" aria-pressed="false" aria-label="Sound on. Click to mute" title="Sound on">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12 6v12l-4.4-3.5H4z" fill="currentColor"/><path class="w1" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="sl" d="M4 4l16 16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -41,6 +46,7 @@ body{background:#0a100e}#intro{position:fixed;inset:0;z-index:20;background:#0a1
 <div id="desk" aria-label="Desk"></div>
 <div id="remind" aria-label="A reminder"></div>
 <div id="contact" aria-label="Contact"></div>
+<div class="sand-spacer land" aria-hidden="true"></div>
 <div class="sand-spacer" aria-hidden="true"></div>
 <div class="sand-spacer" aria-hidden="true"></div>
 <div class="sand-spacer" aria-hidden="true"></div>
@@ -48,6 +54,7 @@ body{background:#0a100e}#intro{position:fixed;inset:0;z-index:20;background:#0a1
 <div id="veil"></div>
 <div id="nveil"></div>
 <div id="cs" aria-hidden="true"></div>
+<div id="bottle"></div>
 <aside id="note" role="dialog" aria-label="About me"></aside>
 
 <header id="hud">

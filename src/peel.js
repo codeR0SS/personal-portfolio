@@ -11,11 +11,12 @@ const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 export function createPeel(note) {
   const page = note.querySelector('#plPage'), flap = note.querySelector('#plFlap');
   const shadow = page.parentElement, fshadow = flap.parentElement;
+  const roll = note.querySelector('#plRoll');
   const fs = flap.querySelector('.fs'), cast = page.querySelector('.pl-cast');
-  let W = 0, H = 0, smax = 0, cur = 1, raf = 0;
+  let W = 0, H = 0, smax = 0, cur = 1, curOut = 0, raf = 0;
   const EDGE = 16; // the torn border bleeds a few px outside the box; keep it, but nothing more
 
-  const measure = () => { W = note.offsetWidth; H = note.offsetHeight; smax = ((W + 2 * EDGE) / 2) * Math.abs(N[0]) + ((H + 2 * EDGE) / 2) * Math.abs(N[1]); render(cur); };
+  const measure = () => { W = note.offsetWidth; H = note.offsetHeight; smax = ((W + 2 * EDGE) / 2) * Math.abs(N[0]) + ((H + 2 * EDGE) / 2) * Math.abs(N[1]); render(cur, curOut); };
   new ResizeObserver(measure).observe(note);
 
   // keep the part of a convex polygon where sgn * ((x - centre)·N - s) <= 0
@@ -31,8 +32,24 @@ export function createPeel(note) {
   }
   const css = (poly) => (poly.length < 3 ? 'polygon(0 0,0 0,0 0)' : 'polygon(' + poly.map((p) => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(',') + ')');
 
+  // Arrival: the page unrolls from the scroll that came out of the bottle. A roll sits at the leading edge and the flat sheet grows
+  // behind it, left to right; the roll thins out as the paper runs off it. (Leaving still uses the fold-and-fly peel below.)
+  function unroll(p) {
+    const u = 1 - p, E = EDGE, xe = -E + u * (W + 2 * E), R0 = H * 0.23, rw = u > 0.995 ? 0 : Math.max(5, R0 * Math.pow(1 - u, 0.85));
+    note.style.visibility = p >= 0.999 ? 'hidden' : 'visible';
+    page.style.clipPath = css([[-E, -E], [xe, -E], [xe, H + E], [-E, H + E]]);
+    flap.style.clipPath = 'polygon(0 0,0 0,0 0)'; shadow.style.transform = ''; fshadow.style.transform = '';
+    const cast0 = Math.max(0, Math.min(1, u * 8));                                  // soft shadow the roll throws on the sheet
+    place(fs, -9999, -9999); place(cast, -9999, -9999);
+    roll.style.display = rw > 0 ? 'block' : 'none';
+    roll.style.width = rw.toFixed(1) + 'px'; roll.style.left = (xe - rw * 0.1).toFixed(1) + 'px';
+    roll.style.setProperty('--sh', (cast0 * Math.min(60, rw * 0.8)).toFixed(1) + 'px');
+  }
+  const place = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.transform = `rotate(${ALPHA}rad)`; };
   function render(p, out = 0) {
-    cur = p; if (!W) return;
+    cur = p; curOut = out; if (!W) return;
+    if (out <= 0) return unroll(p);
+    roll.style.display = 'none';
     ALPHA = out > 0 ? A0 + Math.PI : A0; N = [Math.cos(ALPHA), Math.sin(ALPHA)];
     const s = smax * (1 - 2 * p); // fold position along N, measured from the sheet's centre (smax: flat, -smax: gone)
     note.style.visibility = p >= 0.999 ? 'hidden' : 'visible';
@@ -49,8 +66,7 @@ export function createPeel(note) {
     const fly = f < 0.0005 ? '' : `translate(${(f * (vw * 0.5 + W + 520)).toFixed(1)}px,${(f * (vh * 0.5 + H + 380)).toFixed(1)}px) rotate(${(f * 16).toFixed(2)}deg)`;
     shadow.style.transform = fly; fshadow.style.transform = fly;
     const px = W / 2 + N[0] * s, py = H / 2 + N[1] * s; // a point on the fold line
-    const place = (el) => { el.style.left = px + 'px'; el.style.top = py + 'px'; el.style.transform = `rotate(${ALPHA}rad)`; };
-    place(fs); place(cast);
+    place(fs, px, py); place(cast, px, py);
   }
 
   const api = {

@@ -1,5 +1,5 @@
 // Procedural ambient waves + faint night crickets. No audio files needed.
-let ctx, master, on = false, built = false, crick;
+let ctx, master, on = false, built = false, crick, susT = 0;
 function build() {
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
@@ -11,6 +11,12 @@ function build() {
   const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11;
   const lfoG = ctx.createGain(); lfoG.gain.value = 0.35; lfo.connect(lfoG); lfoG.connect(swell.gain);
   src.connect(lp); lp.connect(swell); swell.connect(master); src.start(); lfo.start();
+  // a second, airier layer: the hiss of foam washing up the sand, swelling on a slower rhythm than the low wash
+  const src2 = ctx.createBufferSource(); src2.buffer = buf; src2.loop = true; src2.playbackRate.value = 0.8;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.5;
+  const foam = ctx.createGain(); foam.gain.value = 0.07;
+  const lfo2 = ctx.createOscillator(); lfo2.frequency.value = 0.075; const lfo2g = ctx.createGain(); lfo2g.gain.value = 0.06; lfo2.connect(lfo2g); lfo2g.connect(foam.gain);
+  src2.connect(bp); bp.connect(foam); foam.connect(master); src2.start(); lfo2.start();
   crick = ctx.createGain(); crick.gain.value = 0; crick.connect(master);
   const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 4300;
   const tremolo = ctx.createGain(); tremolo.gain.value = 0.02; o.connect(tremolo); tremolo.connect(crick);
@@ -20,8 +26,22 @@ function build() {
 export function toggle(force) {
   on = force ?? !on;
   if (on && !built) build();
-  if (ctx) { if (on) ctx.resume(); master.gain.setTargetAtTime(on ? 0.55 : 0, ctx.currentTime, 0.4); }
+  if (ctx) {
+    const t = ctx.currentTime, g = master.gain; clearTimeout(susT);
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);               // start from wherever the volume is right now
+    if (on) { ctx.resume().catch(() => {}); g.linearRampToValueAtTime(0.5, t + 2.5); }   // the sea fades in gently
+    else { g.linearRampToValueAtTime(0, t + 0.5); susT = setTimeout(() => { if (!on) { master.gain.value = 0; ctx.suspend().catch(() => {}); } }, 700); } // quick fade, then the whole audio engine stops: true silence
+  }
   const b = document.getElementById('sound'); b.textContent = on ? 'sound on' : 'sound off'; b.setAttribute('aria-pressed', on);
   return on;
 }
 export function setNight(n) { if (crick) crick.gain.setTargetAtTime(n * 0.35, ctx.currentTime, 0.5); }
+
+// Browsers keep audio silent until the visitor interacts with the page. Ask for the waves right away (so they are ready), and the
+// moment the first click / tap / key press happens, resume the context: the intro then fades the sea in on its own.
+export function arm() {
+  toggle(true);
+  const go = () => { if (ctx && on) ctx.resume().catch(() => {}); };
+  ['pointerdown', 'keydown', 'touchend'].forEach((t) => addEventListener(t, go, { passive: true }));
+}
+export const isOn = () => on;
