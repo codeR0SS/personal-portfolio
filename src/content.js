@@ -235,7 +235,12 @@ export const desk = {
 // ─────────────────────────────────────────────────────────────
 export const reminder = {
   label: 'A reminder to me and everyone',
-  hint: 'Wipe the sand away',
+  eyebrow: 'A hidden note',                          // shown while the stone is still buried
+  headline: 'Something is buried here.',
+  sub: 'Brush the sand away to uncover it.',
+  hint: 'Drag across the sand to wipe it away',
+  skip: 'or reveal it for me',
+  prog: 'uncovered',
   message: '[swap] Slow is still moving. The good work is already on its way to you.',
   sign: '— Rohit',
   bury: 'bury it again',
@@ -253,4 +258,57 @@ content.contact.card = {
   reply: '[swap] Within 24 hours',
   mode: '[swap] Remote · Hybrid',
   roles: 'Full-time · Freelance',
+};
+
+
+// ─────────────────────────────────────────────────────────────
+//  Projection board (src/board.js): a retro LED trading-floor board for PROJECTED impact. Nothing here is a measured result.
+//  Edit the values below; every one is a placeholder range until you replace it ([swap]).
+//  Item fields: symbol (up to ~5 letters), name, metric (what moves), projected (always a range or a labelled estimate),
+//  direction ('up' | 'down'), confidence ('low' | 'medium' | 'high'), basis (one line: where the estimate comes from), href (the case study),
+//  optional  good: true | false  (is this direction a good outcome? default: up = good; set good:true on a "down" drop-off metric),
+//  optional  measured: true  (real results: switches the item to the solid style and a MEAS tag),
+//  optional  tag: 'EST'  (instead of the default PROJ tag).
+//  Crawl items must say "Projected" or "Est." (the board adds "Est." if you forget).
+// ─────────────────────────────────────────────────────────────
+export const board = {
+  title: 'PROJECTED IMPACT',
+  disclaimer: 'All figures are projections, not measured results.',
+  featured: [
+    { symbol: 'RNWL', name: 'Renewal Check', metric: 'renewal completion', projected: '+00 to 00%', direction: 'up', confidence: 'low',
+      basis: '[swap] Estimated from funnel drop-off data and 5-second tests; not yet measured.', href: '#case-renewal-check' },
+    { symbol: 'BMPR', name: 'BumpRegain', metric: 'week-4 retention', projected: '+00 to 00%', direction: 'up', confidence: 'medium',
+      basis: '[swap] Estimated from diary-study completion and concept-test feedback.', href: '#case-bumpregain' },
+    { symbol: 'KATH', name: 'Forgotten Architecture of India', metric: 'time in viewer', projected: '+0 to 0 MIN', direction: 'up', confidence: 'low',
+      basis: '[swap] Estimated from comparable 3D explainers; the viewer has not launched.', href: '#case-forgotten-architecture' },
+  ],
+  groups: [
+    { label: 'Product projections', rows: [
+      { symbol: 'RNWL', name: 'Renewal Check', metric: 'drop-off at price step', projected: '-00 to 00%', direction: 'down', good: true, confidence: 'low',
+        basis: '[swap] Estimated from the current funnel and the redesigned summary tests.', href: '#case-renewal-check' },
+      { symbol: 'BMPR', name: 'BumpRegain', metric: 'confidence rating', projected: '+0.0 to 0.0 PTS', direction: 'up', confidence: 'low',
+        basis: '[swap] Estimated from concept-test ratings, small sample.', href: '#case-bumpregain' },
+      { symbol: 'KATH', name: 'Forgotten Architecture of India', metric: 'awareness reach', projected: '+00 to 00%', direction: 'up', confidence: 'low',
+        basis: '[swap] Estimated from similar awareness projects.', href: '#case-forgotten-architecture' },
+      { symbol: 'NXT1', name: '[swap] Your next case study', metric: '[swap] metric', projected: '+00 to 00%', direction: 'up', confidence: 'low',
+        basis: '[swap] Say how you estimated this.', href: '#case-next' },
+    ] },
+    { label: 'Research signals', rows: [
+      { symbol: 'DCSN', name: 'Renewal Check', metric: 'time to decide', projected: '-00 to 00%', direction: 'down', good: true, confidence: 'medium',
+        basis: '[swap] Estimated from timed 5-second tests against the old page.', href: '#case-renewal-check' },
+      { symbol: 'ROUT', name: 'BumpRegain', metric: 'routines completed', projected: '+0 to 0 /WK', direction: 'up', confidence: 'low',
+        basis: '[swap] Estimated from the two-week diary study.', href: '#case-bumpregain' },
+      { symbol: 'CLUB', name: 'Berlin Club Hangout', metric: 'friends per room', projected: '+0 to 0', direction: 'up', confidence: 'low',
+        basis: '[swap] Estimated from early prototype sessions.', href: '#case-berlin-club' },
+      { symbol: 'NXT2', name: '[swap] Your next experiment', metric: '[swap] metric', projected: '+00 to 00%', direction: 'up', confidence: 'low',
+        basis: '[swap] Say how you estimated this.', href: '#case-next' },
+    ] },
+  ],
+  crawl: [
+    { code: 'PROJ', text: 'Projected to cut renewal drop-off at the price step (Renewal Check)', href: '#case-renewal-check' },
+    { code: 'EST', text: 'Est. gentler week-4 retention for BumpRegain, based on diary-study feedback', href: '#case-bumpregain' },
+    { code: 'PROJ', text: 'Projected longer time in the Kath-Kuni viewer, from comparable 3D explainers', href: '#case-forgotten-architecture' },
+    { code: 'EST', text: '[swap] Est. result for your next case study', href: '#case-next' },
+    { code: 'PROJ', text: 'Projected impact only: every figure here is an estimate until it carries the MEAS tag', href: '#case-renewal-check' },
+  ],
 };

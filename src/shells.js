@@ -219,10 +219,10 @@ export function createShells(canvas) {
       px: Math.cos(pa) * pr, pz: Math.sin(pa) * pr, pileTX: (rand() - 0.5) * 0.12, pileTZ: (rand() - 0.5) * 0.12, extra: (rand() - 0.5) * 5, stag: (i % 5) * 0.045, stack: i, kind };
   });
 
-  let base = 1, mx = 0, my = 0, t0 = 0, visible = false;
+  let base = 1, mx = 0, my = 0, t0 = 0, visible = false, active = true, looping = false;
   function resize() {
     const w = innerWidth, h = innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h, false);
     cam.aspect = w / h; cam.updateProjectionMatrix();
     const halfH = Math.tan((FOV / 2) * Math.PI / 180) * HEIGHT, halfW = halfH * cam.aspect;
     base = Math.min(halfW, halfH);
@@ -244,6 +244,7 @@ export function createShells(canvas) {
   const ease = (x) => 1 - Math.pow(1 - x, 3), easeIO = (x) => x * x * (3 - 2 * x), lerp = (a, b, t) => a + (b - a) * t;
   let P = 0, T = 0, prev = 0, zeroAt = performance.now();
   function frame(now) {
+    if (!active) { looping = false; return; }                    // off screen: stop rendering until setActive(true)
     const dt = Math.min(0.05, (now - (prev || now)) / 1000); prev = now;
     P += (T - P) * Math.min(1, dt * 5);
     const t = (now - t0) / 1000;
@@ -270,6 +271,7 @@ export function createShells(canvas) {
   return {
     setTarget(v) { v = clamp(v); if (v <= 0.001 && T > 0.001) zeroAt = performance.now(); T = v; },
     target: () => T, progress: () => P, atZeroFor: () => (T <= 0.001 ? performance.now() - zeroAt : -1),
-    show() { if (visible) return; visible = true; t0 = performance.now() + 1000; requestAnimationFrame(frame); }, // wait for the sand to fade in
+    show() { if (visible) return; visible = true; t0 = performance.now() + 1000; if (!looping) { looping = true; requestAnimationFrame(frame); } },
+    setActive(v) { active = v; if (v && visible && !looping) { looping = true; requestAnimationFrame(frame); } }, // wait for the sand to fade in
   };
 }

@@ -35,6 +35,12 @@ export function toggle(force) {
   const b = document.getElementById('sound'); b.textContent = on ? 'sound on' : 'sound off'; b.setAttribute('aria-pressed', on);
   return on;
 }
+// Step the sea aside (d = true) while another soundscape plays, and bring it back (d = false) if sound is still on.
+export function duck(d) {
+  if (!ctx) return;
+  const t = ctx.currentTime, g = master.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+  g.linearRampToValueAtTime(d ? 0 : (on ? 0.5 : 0), t + (d ? 1.2 : 2.5));
+}
 export function setNight(n) { if (crick) crick.gain.setTargetAtTime(n * 0.35, ctx.currentTime, 0.5); }
 
 // Browsers keep audio silent until the visitor interacts with the page. Ask for the waves right away (so they are ready), and the

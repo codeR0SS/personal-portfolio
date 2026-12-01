@@ -17,40 +17,93 @@ export function createRemind() {
       <p class="rm-msg">${r.message}</p><span class="rm-rule"></span><p class="rm-sign">${r.sign}</p></article>
     <canvas class="rm-cover" id="rmCover"></canvas>
     <canvas class="rm-fx" id="rmFx"></canvas>
-    <h2 class="rm-title">${r.label}</h2>
-    <p class="rm-hint" id="rmHint"><i></i>${r.hint}</p>
+    <i class="rm-brush" id="rmBrush" aria-hidden="true"></i>
+    <div class="rm-ghost" id="rmGhost" aria-hidden="true"><i class="rm-ring"></i><svg viewBox="0 0 24 24"><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15V4a2 2 0 1 1 4 0v6"/><path d="M11 10V9a2 2 0 1 1 4 0v1"/><path d="M15 10v0a2 2 0 1 1 3 1"/></svg></div>
+    <header class="rm-head">
+      <p class="rm-eyebrow rm-pre">${r.eyebrow}</p>
+      <h2 class="rm-h rm-pre">${r.headline}</h2>
+      <p class="rm-sub rm-pre">${r.sub}</p>
+      <h2 class="rm-title rm-post">${r.label}</h2>
+    </header>
+    <div class="rm-foot rm-pre" id="rmFoot">
+      <p class="rm-hint" id="rmHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15V4a2 2 0 1 1 4 0v6"/><path d="M11 10V9a2 2 0 1 1 4 0v1"/><path d="M15 10v0a2 2 0 1 1 3 1"/></svg><span>${r.hint}</span></p>
+      <div class="rm-prog" aria-hidden="true"><i id="rmBar"></i></div>
+      <div class="rm-row"><p class="rm-pct"><b id="rmPct">0%</b> ${r.prog}</p><button class="rm-skip" id="rmSkip" type="button">${r.skip}</button></div>
+    </div>
     <button class="rm-bury" id="rmBury" type="button">↺ ${r.bury}</button>`;
 
-  const cover = root.querySelector('#rmCover'), fx = root.querySelector('#rmFx'), hint = root.querySelector('#rmHint');
+  const cover = root.querySelector('#rmCover'), fx = root.querySelector('#rmFx');
+  const brush = root.querySelector('#rmBrush'), ghost = root.querySelector('#rmGhost'), bar = root.querySelector('#rmBar'), pct = root.querySelector('#rmPct'), cardEl = root.querySelector('#rmCard');
   const cx = cover.getContext('2d', { willReadFrequently: true }), fxc = fx.getContext('2d');
   const sand = new Image(); sand.src = '/sand.webp';
   let W = 0, H = 0, dpr = 1, drew = false, wiping = false, moved = 0, done = false, live = false, lastP = null, ratioTimer = 0;
   const grains = [];
+  const orig = document.createElement('canvas'), ox = orig.getContext('2d');       // a copy of the untouched sand, to lay grains back over the windows
+  let baseQ = 0, paintedLive = false;
+  const brushes = new Map(); let bv = 0;
+  const progOf = (q) => clamp((q - baseQ) / Math.max(0.05, 0.62 - baseQ));
+  const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
   // ---- paint the drifted-sand cover ----
   function paintCover() {
+    if (!W || !H) return;                                                  // loaded into a zero-size window (a background tab): size() repaints later
     cx.globalCompositeOperation = 'source-over'; cx.filter = 'none'; cx.globalAlpha = 1;
-    if (sand.complete && sand.naturalWidth) { // cover-fit the real sand photo, then pale it a little
+    if (sand.complete && sand.naturalWidth) { // cover-fit the real sand photo: exactly what the rest of the site shows
       const s = Math.max(W / sand.naturalWidth, H / sand.naturalHeight);
       cx.save();
       cx.drawImage(sand, (W - sand.naturalWidth * s) / 2, (H - sand.naturalHeight * s) / 2, sand.naturalWidth * s, sand.naturalHeight * s);
       cx.restore();
     } else { cx.fillStyle = '#d7bd94'; cx.fillRect(0, 0, W, H); }
-        let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const u = Math.max(W, H) / 1000;
-    for (let k = 0; k < 15; k++) { // diagonal dunes: dark wall on the lower-left, light crest above
-      const x0 = -200 * u + rnd() * W * 1.1, y0 = H * (0.05 + rnd() * 1.0), L = (420 + rnd() * 520) * u, w = (60 + rnd() * 90) * u, rise = L * (0.28 + rnd() * 0.22);
-      const path = () => { cx.beginPath(); cx.moveTo(x0, y0); for (let t = 0.1; t <= 1.001; t += 0.1) cx.lineTo(x0 + L * t, y0 - rise * t + Math.sin(t * 6 + k) * 14 * u); };
-      cx.lineCap = 'round'; cx.filter = `blur(${(14 * u).toFixed(1)}px)`;
-      cx.strokeStyle = 'rgba(70,52,34,.13)'; cx.lineWidth = w * 0.9; cx.save(); cx.translate(-w * 0.35, w * 0.45); path(); cx.stroke(); cx.restore();
-      cx.strokeStyle = 'rgba(255,246,232,.17)'; cx.lineWidth = w * 0.7; path(); cx.stroke();
+    orig.width = W; orig.height = H; ox.drawImage(cover, 0, 0);
+    drifts(u); buriedHint(u); windows(u);
+    baseQ = clearRatio();                                                  // how much is already open, so the progress bar starts at 0
+    drew = true;
+  }
+  // soft diagonal drifts (a light crest, a warm shade below), gentle enough to leave the sand looking like the rest of the site
+  function drifts(u) {
+    const rnd = rng(7);
+    cx.lineCap = 'round'; cx.filter = `blur(${(13 * u).toFixed(1)}px)`;
+    for (let k = 0; k < 9; k++) {
+      const x0 = -200 * u + rnd() * W * 1.1, y0 = H * (0.1 + rnd() * 0.95), L = (420 + rnd() * 520) * u, w = (50 + rnd() * 80) * u, rise = L * (0.26 + rnd() * 0.2);
+      const path = () => { cx.beginPath(); cx.moveTo(x0, y0); for (let t = 0.1; t <= 1.001; t += 0.1) cx.lineTo(x0 + L * t, y0 - rise * t + Math.sin(t * 6 + k) * 12 * u); };
+      cx.strokeStyle = 'rgba(112,82,52,.085)'; cx.lineWidth = w * 0.8; cx.save(); cx.translate(-w * 0.3, w * 0.4); path(); cx.stroke(); cx.restore();
+      cx.strokeStyle = 'rgba(255,250,240,.17)'; cx.lineWidth = w * 0.6; path(); cx.stroke();
     }
     cx.filter = 'none';
-    for (let i = 0; i < Math.min(160000, (W * H) / 9); i++) { // grain
-      cx.fillStyle = rnd() < 0.5 ? 'rgba(255,248,236,.12)' : 'rgba(80,60,40,.09)';
-      cx.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 1.6, 1 + rnd() * 1.6);
-    }
-    drew = true;
+  }
+  // Like a label half-dug out of sand: a few rough-edged windows are already open over the engraved lettering, and loose sand lies back
+  // across them, so you can see there is writing under there but not read it until you wipe.
+  function windows(u) {
+    const cr = cover.getBoundingClientRect();
+    const rel = (sel) => { const e = root.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { x: (b.left - cr.left) * dpr, y: (b.top - cr.top) * dpr, w: b.width * dpr, h: b.height * dpr }; };
+    const msg = rel('.rm-msg'), sign = rel('.rm-sign'); if (!msg || msg.w < 20 || msg.h < 20 || !sign) return;
+    const sweep = (pts, sc) => { for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], d = Math.hypot(x1 - x0, y1 - y0), st = Math.max(3, R() * 0.22 * sc); for (let t = 0; t <= d; t += st) stamp(x0 + ((x1 - x0) * t) / (d || 1), y0 + ((y1 - y0) * t) / (d || 1), 0.5, sc); } };
+    const lh = msg.h / 4, rnd = rng(31);
+    sweep([[msg.x + msg.w * 0.03, msg.y + lh * 1.5], [msg.x + msg.w * 0.4, msg.y + lh * 1.38], [msg.x + msg.w * 0.86, msg.y + lh * 1.6]], 0.46);
+    sweep([[sign.x - sign.w * 0.15, sign.y + sign.h * 0.5], [sign.x + sign.w * 1.1, sign.y + sign.h * 0.46]], 0.42);
+    const strand = (x0, y0, x1, y1, bow, n, spread) => {                    // loose grains: pieces of the original sand put back, thick at the middle
+      for (let i = 0; i < n; i++) {
+        const t = rnd(), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * bow;
+        const g = (rnd() + rnd() + rnd() - 1.5) * spread, a = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2, s = (1.6 + rnd() * 3.2) * dpr;
+        const px = Math.round(x + Math.cos(a) * g), py = Math.round(y + Math.sin(a) * g);
+        cx.drawImage(orig, px, py, s, s, px, py, s, s);
+      }
+    };
+    strand(msg.x + msg.w * 0.12, msg.y + lh * 2.05, msg.x + msg.w * 0.55, msg.y + lh * 0.85, 14 * u, 900, 11 * u);
+    strand(msg.x + msg.w * 0.5, msg.y + lh * 2.0, msg.x + msg.w * 0.95, msg.y + lh * 1.1, -10 * u, 700, 9 * u);
+    strand(sign.x - sign.w * 0.05, sign.y + sign.h * 0.95, sign.x + sign.w * 0.8, sign.y + sign.h * 0.1, 6 * u, 380, 7 * u);
+  }
+  // The stone is not invisible: the sand mounds over it, with soft light and a warm dip along its edge (no dark shading, no holes), so it
+  // reads as something buried under the plain sand.
+  function buriedHint(u) {
+    const cw = cardEl.offsetWidth * dpr, ch = cardEl.offsetHeight * dpr; if (cw < 20 || ch < 20) return;
+    const rr = () => { cx.beginPath(); if (cx.roundRect) cx.roundRect(-cw / 2, -ch / 2, cw, ch, cw * 0.1); else cx.rect(-cw / 2, -ch / 2, cw, ch); };
+    cx.save(); cx.translate(W / 2, H / 2); cx.rotate(-0.027); cx.lineJoin = 'round';
+    cx.filter = `blur(${(9 * u).toFixed(1)}px)`;
+    cx.lineWidth = 22 * u; cx.strokeStyle = 'rgba(112,82,52,.27)'; cx.save(); cx.translate(-9 * u, 12 * u); rr(); cx.stroke(); cx.restore();     // a soft warm dip along the lower-left edge
+    cx.lineWidth = 22 * u; cx.strokeStyle = 'rgba(255,250,240,.5)'; cx.save(); cx.translate(8 * u, -10 * u); rr(); cx.stroke(); cx.restore();    // light catching the upper-right edge
+    cx.restore(); cx.filter = 'none';
   }
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 1.25);
@@ -63,18 +116,26 @@ export function createRemind() {
   addEventListener('resize', size); size();
 
   // ---- wiping ----
-  const R = () => Math.max(34, Math.min(innerWidth, innerHeight) * 0.07) * dpr;
-  function stamp(x, y, pr) {
-    const rad = R() * (0.8 + pr * 0.5);
-    cx.save();
-    cx.globalCompositeOperation = 'source-atop'; // darken the sand wall around the path
-    let g = cx.createRadialGradient(x, y, rad * 0.7, x, y, rad * 1.45);
-    g.addColorStop(0, 'rgba(70,50,30,.16)'); g.addColorStop(1, 'rgba(70,50,30,0)');
-    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, rad * 1.45, 0, 6.2832); cx.fill();
-    cx.globalCompositeOperation = 'destination-out'; // clear the sand
-    g = cx.createRadialGradient(x, y, rad * 0.25, x, y, rad);
-    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.75, 'rgba(0,0,0,.92)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, rad, 0, 6.2832); cx.fill();
+  function R() { return Math.max(34, Math.min(innerWidth, innerHeight) * 0.07) * dpr; }
+  // The brush is a grainy disc: a solid core whose edge thins into scattered grains, so wiped sand ends in the rough, granular edge of real sand.
+  function brushTex(rad, v) {
+    const key = Math.round(rad / 3) * 3 + ':' + v; let t = brushes.get(key); if (t) return t;
+    const g = 2, S = Math.ceil((rad * 2.7) / g) * g, n = S / g, c = document.createElement('canvas'); c.width = c.height = n;
+    const x2 = c.getContext('2d'), id = x2.createImageData(n, n), rnd = rng(1000 + v * 77 + Math.round(rad)), ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28], rs = rad / g;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const dx = i - n / 2, dy = j - n / 2, an = Math.atan2(dy, dx);
+      const d = Math.hypot(dx, dy) / (rs * (1 + 0.09 * Math.sin(3 * an + ph[0]) + 0.06 * Math.sin(5 * an + ph[1]) + 0.04 * Math.sin(8 * an + ph[2])));
+      const p = d < 0.74 ? 1 : d > 1.28 ? 0 : 1 - (d - 0.74) / 0.54;
+      if (rnd() < p * p) id.data[(j * n + i) * 4 + 3] = 255;
+    }
+    x2.putImageData(id, 0, 0);
+    const big = document.createElement('canvas'); big.width = big.height = S; const bx = big.getContext('2d'); bx.imageSmoothingEnabled = false; bx.drawImage(c, 0, 0, S, S);
+    t = { c: big, S }; brushes.set(key, t); return t;
+  }
+  function stamp(x, y, pr, sc = 1) {
+    const rad = R() * (0.8 + pr * 0.5) * sc, t = brushTex(rad, (bv = (bv + 1) % 3));
+    cx.save(); cx.globalCompositeOperation = 'destination-out'; // clear the sand
+    cx.drawImage(t.c, Math.round(x - t.S / 2), Math.round(y - t.S / 2));
     cx.restore();
   }
   function flick(x, y, dx, dy) { // a few grains kicked up by the hand
@@ -105,8 +166,9 @@ export function createRemind() {
     for (let j = 0; j < 36; j++) for (let i = 0; i < 20; i++) { const px = Math.floor((i + 0.5) / 20 * iw), py = Math.floor((j + 0.5) / 36 * ih); clear += img.data[(py * iw + px) * 4 + 3] < 40 ? 1 : 0; n++; }
     return clear / n;
   }
+  function setProg(p) { p = clamp(p); bar.style.transform = `scaleX(${p.toFixed(3)})`; pct.textContent = Math.round(p * 100) + '%'; }
   function finish() {
-    if (done) return; done = true; root.classList.add('done');
+    if (done) return; done = true; root.classList.add('done'); brush.classList.remove('on'); stopDemo(); setProg(1);
     cover.style.pointerEvents = 'none';
   }
   function move(e) {
@@ -118,25 +180,62 @@ export function createRemind() {
     for (let t = 0; t <= dist; t += step) stamp(lastP.x + (dx * t) / (dist || 1), lastP.y + (dy * t) / (dist || 1), pr);
     flick(x, y, dx, dy); kick();
     lastP = { x, y };
-    if (!moved) { moved = 1; hint.classList.add('gone'); }
-    if (++moved % 10 === 0 && clearRatio() > 0.62) finish();
+    if (!moved) { moved = 1; stopDemo(); root.classList.add('wiped'); }
+    if (++moved % 6 === 0) { const q = clearRatio(); setProg(progOf(q)); if (q > 0.62) finish(); }
   }
-  cover.addEventListener('pointerdown', (e) => { if (!live || done) return; wiping = true; lastP = null; cover.setPointerCapture(e.pointerId); move(e); });
-  cover.addEventListener('pointermove', move);
+  cover.addEventListener('pointerdown', (e) => { if (!live || done) return; stopDemo(); wiping = true; lastP = null; cover.setPointerCapture(e.pointerId); move(e); });
+  cover.addEventListener('pointermove', (e) => {                      // the brush ring shows where (and how wide) the sand will be wiped
+    if (live && !done && e.pointerType !== 'touch') {
+      brush.style.setProperty('--d', (R() * 2.1 / dpr).toFixed(0) + 'px'); brush.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; brush.classList.add('on');
+    }
+    move(e);
+  });
+  cover.addEventListener('pointerleave', () => brush.classList.remove('on'));
   const up = () => { wiping = false; lastP = null; };
   cover.addEventListener('pointerup', up); cover.addEventListener('pointercancel', up);
   root.querySelector('#rmBury').addEventListener('click', () => {
-    done = false; moved = 0; root.classList.remove('done'); hint.classList.remove('gone'); cover.style.pointerEvents = live ? 'auto' : 'none';
-    paintCover();
+    done = false; moved = 0; root.classList.remove('done', 'wiped'); cover.style.pointerEvents = live ? 'auto' : 'none';
+    paintCover(); setProg(0); if (live) scheduleDemo(1400);
   });
+  root.querySelector('#rmSkip').addEventListener('click', finish);        // for anyone who would rather not wipe
+
+  // A ghost hand shows the gesture once the section is on screen and nobody has touched it: it drags a brush ring across the top of the stone,
+  // really clearing a stripe, then fades. It runs again after a long idle spell (until the visitor has wiped at all).
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let demoT = 0, demoRaf = 0, demoRuns = 0;
+  function stopDemo() { clearTimeout(demoT); cancelAnimationFrame(demoRaf); ghost.classList.remove('on'); demoRaf = 0; }
+  function scheduleDemo(ms) { clearTimeout(demoT); demoT = setTimeout(runDemo, ms); }
+  function runDemo() {
+    if (!live || done || moved || demoRaf || reduceMotion) return;
+    const cb = cardEl.getBoundingClientRect(), rb = cover.getBoundingClientRect();
+    const P = (u, v) => [cb.left + cb.width * u, cb.top + cb.height * v];
+    const path = [P(0.18, 0.3), P(0.5, 0.26), P(0.82, 0.3), P(0.8, 0.4), P(0.5, 0.45), P(0.2, 0.4)];   // an S across the upper part of the stone
+    const seg = []; let tot = 0; for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); seg.push(d); tot += d; }
+    const T = 2600, t0 = performance.now(); let lp = null; demoRuns++;
+    ghost.style.setProperty('--d', (R() * 2.1 / dpr).toFixed(0) + 'px'); ghost.classList.add('on');
+    const tick = (now) => {
+      if (!live || done || moved) return stopDemo();
+      const k = clamp((now - t0) / T), e = k * k * (3 - 2 * k); let want = e * tot, i = 0;
+      while (i < seg.length - 1 && want > seg[i]) { want -= seg[i]; i++; }
+      const f = clamp(want / (seg[i] || 1)), x = path[i][0] + (path[i + 1][0] - path[i][0]) * f, y = path[i][1] + (path[i + 1][1] - path[i][1]) * f;
+      ghost.style.transform = `translate(${x}px,${y}px)`;
+      const X = (x - rb.left) * dpr, Y = (y - rb.top) * dpr;
+      if (lp) { const dx = X - lp[0], dy = Y - lp[1], dist = Math.hypot(dx, dy), step = R() * 0.3; for (let t = 0; t <= dist; t += step) stamp(lp[0] + (dx * t) / (dist || 1), lp[1] + (dy * t) / (dist || 1), 0.4); flick(X, Y, dx, dy); kick(); }
+      lp = [X, Y];
+      if (k < 1) demoRaf = requestAnimationFrame(tick);
+      else { setTimeout(() => { ghost.classList.remove('on'); demoRaf = 0; if (demoRuns < 3 && !moved) scheduleDemo(7000); }, 500); setProg(progOf(clearRatio())); }
+    };
+    demoRaf = requestAnimationFrame(tick);
+  }
 
   let last = -1;
   return {
     busy: () => wiping,
     update(C, D = 0) {
       const key = C + D * 7; if (Math.abs(key - last) < 0.0004) return; last = key;
-      live = C > 0.95 && D < 0.02; cover.style.pointerEvents = live && !done ? 'auto' : 'none';
+      const was = live; live = C > 0.95 && D < 0.02; cover.style.pointerEvents = live && !done ? 'auto' : 'none';
       root.classList.toggle('live', live);
+      if (live && !was && !done && !moved) { if (!paintedLive) { paintedLive = true; paintCover(); setProg(0); } scheduleDemo(1300); } else if (!live && was) { stopDemo(); brush.classList.remove('on'); }
     },
   };
 }

@@ -1,0 +1,155 @@
+/* Projection board (src/board.js). Retune the LEDs and hardware here: */
+.bd{
+  --led-red:#ff4b4b; --led-amber:#ffb42a; --led-green:#36ff88; --led-pink:#ff5aa6;
+  --panel:#07090c; --bezel:#2a2d33; --bezel-hi:#52565f;
+  position:relative;container:bd / inline-size;width:100%;
+  font-family:'Doto','DotGothic16','VT323',ui-monospace,'DM Mono',monospace;font-weight:800;text-transform:uppercase;color:var(--led-amber);
+}
+.bd *{box-sizing:border-box;margin:0}
+.bd a{color:inherit;text-decoration:none}
+
+/* hardware */
+.bd-frame{position:relative;padding:.95em;border-radius:1.1em;font-size:clamp(9px,1.12cqw,17px);
+  background:linear-gradient(158deg,var(--bezel-hi),var(--bezel) 38%,#17191d);
+  box-shadow:0 1.4em 3em rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.5)}
+.bd-panel{position:relative;overflow:hidden;border-radius:.6em;background:var(--panel);isolation:isolate;
+  box-shadow:inset 0 0 2.4em rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.06)}
+.bd-in{position:relative;z-index:1;padding:.9em 1.1em 0;opacity:0}
+.bd.live .bd-in,.bd.rm .bd-in{opacity:1}
+.bd.powering:not(.live) .bd-in{animation:bdOn .62s linear forwards}
+@keyframes bdOn{0%{opacity:0}9%{opacity:.85}15%{opacity:.08}27%{opacity:.7}34%{opacity:.18}48%{opacity:.95}58%{opacity:.5}100%{opacity:1}}
+.bd-dots{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.34;
+  background:repeating-radial-gradient(circle at 50% 50%,transparent 0 .7px,rgba(0,0,0,.62) 1.15px 2.3px) 0 0/3px 3px}
+.bd-glass{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(112deg,rgba(255,255,255,.1) 0,rgba(255,255,255,.025) 30%,transparent 31%),radial-gradient(130% 90% at 50% -25%,rgba(255,255,255,.13),transparent 62%);
+  box-shadow:inset 0 0 4em rgba(0,0,0,.55)}
+
+/* lit text */
+.led{display:inline-block;min-width:calc(var(--n) * 1ch);white-space:pre;line-height:1.15;text-shadow:0 0 .5em currentColor}
+.t-good{--tone:var(--led-green)} .t-bad{--tone:var(--led-red)}
+.led.sym{color:var(--led-pink)}
+.led.val,.led.met,.bd-tri{color:var(--tone)}
+.bd-tag{display:inline-block;font-size:.58em;letter-spacing:.14em;padding:.18em .5em;border:1px solid currentColor;border-radius:.3em;color:var(--led-amber);opacity:.95;line-height:1.1;text-shadow:0 0 .6em currentColor}
+.bd .meas .bd-tag{background:var(--led-amber);color:var(--panel);text-shadow:none}
+.bd-tri{width:.95em;height:.88em;flex:none;filter:drop-shadow(0 0 .35em currentColor)}.bd-tri.dn{transform:rotate(180deg)}
+.bd-conf{display:inline-flex;gap:.18em;align-items:flex-end;color:var(--led-amber);flex:none}
+.bd-conf i{width:.34em;height:.8em;border-radius:.06em;background:rgba(255,180,42,.16)}
+.bd-conf i:nth-child(2){height:1.05em}.bd-conf i:nth-child(3){height:1.3em}
+.bd-conf.c1 i:nth-child(1),.bd-conf.c2 i:nth-child(-n+2),.bd-conf.c3 i{background:currentColor;box-shadow:0 0 .4em currentColor}
+/* projected values: dashed underline (measured ones are solid and plain) */
+.bd .bd-ft:not(.meas) .led.val,.bd .bd-row:not(.meas) .led.val{text-decoration:underline dashed;text-decoration-thickness:1px;text-underline-offset:.22em}
+
+/* header */
+.bd-head{display:flex;align-items:baseline;justify-content:space-between;gap:1.4em;padding-bottom:.55em;border-bottom:1px solid rgba(255,255,255,.09)}
+.bd-title{font:inherit;font-size:1.15em;letter-spacing:.24em;color:var(--led-amber);text-shadow:0 0 .6em currentColor}
+.bd-disc{font-size:.74em;letter-spacing:.1em;color:var(--led-amber);opacity:.72;text-align:right;text-transform:uppercase}
+
+/* featured strip */
+.bd-feat{display:grid;grid-template-columns:repeat(var(--nf),minmax(0,1fr));border-bottom:1px solid rgba(255,255,255,.09)}
+.bd.live:not(.rm) .bd-feat{animation:bdFlick 9s linear infinite}
+@keyframes bdFlick{0%,91%,95%,100%{opacity:1}92%{opacity:.86}93%{opacity:1}94%{opacity:.92}}
+.bd-ft{position:relative;display:grid;gap:.3em;padding:.8em 1em .85em;border-right:1px solid rgba(255,255,255,.09);outline-offset:-3px}
+.bd-ft:last-child{border-right:0}
+.bd-ft-top{display:flex;align-items:center;gap:.8em;font-size:1.05em;letter-spacing:.08em}
+.bd-ft-val{font-size:2.15em;line-height:1;letter-spacing:.02em;white-space:nowrap}
+.bd-ft-d{display:flex;align-items:center;gap:.6em;font-size:.82em;letter-spacing:.06em}
+
+/* groups and rows */
+.bd-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bd-group{min-width:0;padding-bottom:.4em}
+.bd-group+.bd-group{border-left:1px solid rgba(255,255,255,.09)}
+.bd-gl{font:inherit;font-size:.74em;letter-spacing:.26em;color:var(--led-amber);opacity:.7;padding:.7em 1em .35em}
+.bd-row{position:relative;display:grid;grid-template-columns:4.4em minmax(0,1fr) auto auto auto;align-items:center;gap:.9em;padding:.46em 1em;border-top:1px solid rgba(255,255,255,.05);outline-offset:-3px;min-height:2.3em}
+.bd-row .led.met{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:.82em;color:var(--led-amber);opacity:.9}
+.bd-row .led.val{font-size:1.05em;text-align:right;white-space:nowrap}
+.bd-dir{display:flex;align-items:center;gap:.5em}
+.bd-ft::before,.bd-row::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,180,42,.34),rgba(255,180,42,.1));box-shadow:inset .3em 0 0 var(--led-amber);opacity:0;transition:opacity .12s;pointer-events:none}
+.bd-ft:hover::before,.bd-row:hover::before,.bd-ft:focus-visible::before,.bd-row:focus-visible::before,.bd-ft.tick::before,.bd-row.tick::before{opacity:1}
+.bd-ft.tick::before,.bd-row.tick::before{opacity:.35}
+.bd-ft:hover .led,.bd-row:hover .led{color:#fff}
+.bd a:focus-visible{outline:2px solid #fff}
+.bd-tabs{display:none}
+
+/* headline crawl */
+.bd-crawl{display:flex;align-items:center;gap:.9em;margin:.55em -1.1em 0;padding:.5em 1.1em;border-top:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.025)}
+.bd-pp{flex:none;width:2em;height:2em;border:1px solid rgba(255,180,42,.55);border-radius:.4em;background:rgba(255,180,42,.08);color:var(--led-amber);cursor:pointer;display:grid;place-items:center;padding:0;outline-offset:2px}
+.bd-pp:hover{background:rgba(255,180,42,.25)}.bd-pp:focus-visible{outline:2px solid #fff}
+.bd-pp i{display:block;width:.7em;height:.8em;border-left:.22em solid currentColor;border-right:.22em solid currentColor;filter:drop-shadow(0 0 .3em currentColor)}
+.bd-pp[aria-pressed=true] i{width:0;height:0;border:0;border-left:.7em solid currentColor;border-top:.42em solid transparent;border-bottom:.42em solid transparent}
+.bd-vp{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.bd-track{display:flex;width:max-content;will-change:transform;--dur:40s}
+.bd.live:not(.rm) .bd-track{animation:bdCrawl var(--dur) linear infinite;animation-play-state:var(--ps,running)}
+@keyframes bdCrawl{to{transform:translateX(-50%)}}
+.bd-crawl:hover .bd-track,.bd-crawl:focus-within .bd-track,.bd.paused .bd-track{--ps:paused}
+.bd-cl{display:flex;flex:none;list-style:none;padding:0}
+.bd-cl li{flex:none;display:flex}
+.bd-cl a{display:flex;align-items:center;gap:.7em;padding:.35em 0;outline-offset:2px;white-space:nowrap;font-size:.92em;letter-spacing:.07em;text-shadow:0 0 .5em currentColor}
+.bd-cl li::after{content:"";width:.34em;height:.34em;margin:0 1.6em;align-self:center;background:var(--led-red);box-shadow:0 0 .5em var(--led-red);border-radius:50%}
+.bd-code{color:var(--led-red);padding:.12em .45em;border:1px solid currentColor;border-radius:.3em;font-size:.82em}
+.bd-cl a:hover .bd-ct,.bd-cl a:focus-visible .bd-ct{color:#fff}
+
+/* tooltip */
+.bd-tip{position:absolute;left:0;top:0;z-index:6;width:max-content;max-width:min(27em,calc(100% - 12px));padding:.8em 1em .85em;border-radius:.5em;
+  background:#0b0d11;border:1px solid rgba(255,180,42,.7);box-shadow:0 .8em 2em rgba(0,0,0,.6);color:#ffe3a6;pointer-events:none;opacity:0;transition:opacity .12s;
+  font:500 12.5px/1.45 'DM Mono',ui-monospace,monospace;text-transform:none;letter-spacing:0}
+.bd-tip.on{opacity:1}
+.bd-tip b{display:block;font-weight:500;color:var(--led-pink);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4em}
+.bd-tip .r{display:block}.bd-tip .r em{font-style:normal;display:inline-block;min-width:6.6em;color:#a8905a}
+.bd-tip small{display:block;margin-top:.5em;color:var(--led-amber);letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
+
+/* screen-reader table */
+.bd-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+/* reduced motion: static values, no flicker, the crawl becomes a plain list */
+.bd.rm *,.bd.rm *::before{animation:none!important;transition:none!important}
+.bd.rm .bd-pp{display:none}
+.bd.rm .bd-vp{-webkit-mask-image:none;mask-image:none;overflow:visible}
+.bd.rm .bd-track{width:auto}
+.bd.rm .bd-cl[inert]{display:none}
+.bd.rm .bd-cl{flex-wrap:wrap;gap:.2em 0}
+@media (prefers-reduced-motion:reduce){.bd:not(.rm) *{animation:none!important}}
+
+/* phones (board narrower than 760px): swipe row of featured tickers, one group at a time, 44px tap targets */
+@container bd (max-width:760px){
+  .bd-frame{font-size:clamp(11px,3.1cqw,14px);padding:.7em}
+  .bd-in{padding:.8em .8em 0}
+  .bd-head{flex-direction:column;align-items:flex-start;gap:.3em}.bd-disc{text-align:left}
+  .bd-feat{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -.8em;padding:0 .8em}
+  .bd-feat::-webkit-scrollbar{display:none}
+  .bd-ft{flex:0 0 74%;scroll-snap-align:start;min-height:44px}
+  .bd-tabs{display:flex;gap:.5em;padding:.7em 0 .2em}
+  .bd-tab{flex:1;min-height:44px;border:1px solid rgba(255,180,42,.45);border-radius:.4em;background:rgba(255,180,42,.06);color:var(--led-amber);font:inherit;font-size:.82em;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+  .bd-tab.on{background:var(--led-amber);color:var(--panel);text-shadow:none}
+  .bd-tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .bd-groups{display:block}
+  .bd-group{display:none}.bd-group.on{display:block}.bd-group+.bd-group{border-left:0}
+  .bd-gl{display:none}
+  .bd-row{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"s v d" "m m c";min-height:44px;padding:.5em .2em;gap:.1em .8em}
+  .bd-row>.sym{grid-area:s}.bd-row>.met{grid-area:m}.bd-row>.val{grid-area:v}.bd-row>.bd-dir{grid-area:d;justify-self:end}.bd-row>.bd-conf{grid-area:c;justify-self:end}
+  .bd-pp{width:44px;height:44px}
+  .bd-crawl{margin:.5em -.8em 0;padding:.4em .8em}
+}
+
+/* compact: for a small hanging board (office scene): header, three featured tickers and the crawl; "All data" opens the full board */
+.bd-all{display:none}
+.bd.compact .bd-all{display:inline-flex;align-items:center;gap:.5em;flex:none;min-height:1.9em;padding:.15em .8em;border:1px solid rgba(255,180,42,.6);border-radius:.4em;background:rgba(255,180,42,.1);color:var(--led-amber);font:inherit;font-size:.7em;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-shadow:0 0 .5em currentColor;outline-offset:2px}
+.bd.compact .bd-all:hover,.bd.compact .bd-all:focus-visible{background:var(--led-amber);color:var(--panel);text-shadow:none}
+.bd.compact .bd-all:focus-visible{outline:2px solid #fff}
+.bd.compact .bd-all i{width:0;height:0;border-left:.5em solid currentColor;border-top:.3em solid transparent;border-bottom:.3em solid transparent}
+.bd.compact .bd-frame{font-size:2.4cqw;padding:.55em;border-radius:.8em}
+.bd.compact .bd-in{padding:.45em .7em 0}
+.bd.compact .bd-head{flex-direction:row;align-items:center;gap:.6em;padding-bottom:.4em}
+.bd.compact .bd-title{font-size:1em;letter-spacing:.16em;white-space:nowrap}
+.bd.compact .bd-disc{margin-left:auto;font-size:.6em;letter-spacing:.03em;text-align:right;white-space:nowrap}
+.bd.compact .bd-feat{display:grid;overflow:visible;margin:0;padding:0;grid-template-columns:repeat(var(--nf),minmax(0,1fr))}
+.bd.compact .bd-ft{flex:none;min-height:0;padding:.5em .75em .55em;gap:.15em}
+.bd.compact .bd-ft-top{font-size:.95em}
+.bd.compact .bd-ft-val{font-size:1.72em}
+.bd.compact .bd-ft-d{font-size:.62em;gap:.45em;letter-spacing:.03em}
+.bd.compact .bd-tabs,.bd.compact .bd-groups{display:none}
+.bd.compact .bd-crawl{margin:0 -.7em;padding:.42em .7em}
+.bd.compact .bd-pp{width:1.7em;height:1.7em}
+.bd.compact .bd-cl a{font-size:.8em}
+.bd.compact .bd-feat{border-bottom:0}
+/* the compact board is a little taller than the photo's old ticker, so nothing of it can show behind the rounded frame */
+.bd.compact .bd-crawl{padding-bottom:.78em}

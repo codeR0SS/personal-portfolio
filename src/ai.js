@@ -86,7 +86,6 @@ export function createAI({ onOpen }) {
               <span><b>${it.title}</b><em>${it.desc}</em></span>
               <u>${it.tag}</u>
             </button>`).join('')}</div>
-          <div class="lab-cta"><span>Click here</span></div>
           <p class="np-foot">Built with AI, tested on friends.</p>`;
   root.innerHTML = `
     <div class="ai-photo">
@@ -173,9 +172,9 @@ export function createAI({ onOpen }) {
     // A: 0 (hidden) → 0.28 photo + paper arrive → 0.42 hold on the front page → 1 the gust flips it over
     update(A, B = 0) {
       const key = A + B * 7; if (Math.abs(key - last) < 0.0004) return; last = key;
-      // A: 0–.3 the chair + paper arrive · .3–.55 it just rests on the seat (a few scrolls) · .55–.78 it flips over and comes upfront on the
-      //    experiments page · .78–.9 read / hover / click · .9–1 it lifts away
-      const show = clamp(A / 0.3), T = clamp((A - 0.55) / 0.23), M = ease(T), X = ease(clamp((A - 0.9) / 0.1)), F = T, e = ease(F);
+      // A: 0–.3 the chair + paper arrive · .3–.5 it just rests on the seat (a few scrolls) · .5–.66 it flips over and comes upfront on the
+      //    experiments page · .66–.76 read / hover / click · .76–.92 it flips back the same way and rests on the chair again · .92–1 rest
+      const show = clamp(A / 0.3), F = clamp((A - 0.5) / 0.16) - clamp((A - 0.76) / 0.16), M = ease(F), X = 0, e = ease(F);
       const z = `scale(${1.06 - 0.06 * easeOut(show)})`;
       for (const b of bgs) b.style.transform = z;
       paper.style.opacity = (easeOut(clamp((A - 0.12) / 0.18)) * (1 - clamp(X * 1.5))).toFixed(3);
@@ -189,7 +188,7 @@ export function createAI({ onOpen }) {
       const kk = 1 - sm(Math.sin(F * Math.PI) * 2.2);
       if (Math.abs(M - up) > 0.003 || Math.abs(kk - drape) > 0.004) { up = M; drape = kk; place(); }
       paper.style.setProperty('--lift', Math.max(Math.sin(F * Math.PI), M * 0.6).toFixed(3));
-      const live = F >= 0.999 && M > 0.99 && A < 0.91 && B < 0.02; root.classList.toggle('live', live); if (!live) hideThumb(); if (!live && document.body.classList.contains('lab-on')) closeZoom();
+      const live = F >= 0.999 && M > 0.99 && B < 0.02; root.classList.toggle('live', live); if (!live) hideThumb(); if (!live && document.body.classList.contains('lab-on')) closeZoom();
     },
   };
   return api;
