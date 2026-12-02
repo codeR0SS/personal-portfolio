@@ -241,12 +241,73 @@ export const reminder = {
   hint: 'Drag across the sand to wipe it away',
   skip: 'or reveal it for me',
   prog: 'uncovered',
-  message: '[swap] Slow is still moving. The good work is already on its way to you.',
   sign: '— Rohit',
   bury: 'bury it again',
+  tapHint: 'tap for another',
+  another: 'Show another reminder',
+};
+
+// The messages engraved on the stone. [swap] with your own: keep 2–4, one or two short lines each. Write them in normal case: the
+// card sets them in capitals with CSS. `note` is an optional small caption under the signature (leave '' for none).
+export const reminders = [
+  { text: '[swap] first reminder', note: '' },
+  { text: '[swap] second reminder', note: '' },
+  { text: '[swap] third reminder', note: '' },
+];
+
+// ─────────────────────────────────────────────────────────────
+//  Still screen (src/still.js): the framed photo shown BEFORE the intro video. Pressing the red button (or the photo)
+//  opens the photo out into the full-screen video. `poster` must be the video's first frame (public/intro-poster.*),
+//  so the hand-off is seamless. Keep `meta` to 4–5 rows. No camera specs: the caption stays honest.
+// ─────────────────────────────────────────────────────────────
+export const stillScreen = {
+  poster: '/intro-poster.jpg',
+  posterWebp: '/intro-poster.webp',                 // the same frame, smaller; used where supported
+  posterSize: [1280, 720],
+  posterAlt: '[swap] A quiet beach in Goa at first light, the opening frame of the intro video',
+  video: '/intro.mp4',
+  name: 'Rohit',
+  role: 'Product Designer',
+  line: 'Out of office, back soon.',               // [swap] tagline
+  meta: [                                          // photo-metadata style bio, 4 to 5 rows max
+    ['Subject', 'Rohit'],
+    ['Role', 'Product Designer'],
+    ['Focus', '[swap] business-first problem solving'],
+    ['Location', '[swap] City, India'],
+    ['Status', '[swap] Out of office, open to work from Month Year'],
+  ],
+  caption: '[swap] Goa, Month Year',                // honest caption; no fake camera specs
+  ui: {                                            // the screen's own labels
+    play: 'Press to play',
+    playAria: 'Play intro video',
+    skip: 'Skip intro',
+    cont: 'Continue',
+    soundOff: 'Video sound off',
+    soundOn: 'Video sound on',
+    failed: 'The video could not play here.',
+  },
+};
+
+// ─────────────────────────────────────────────────────────────
+//  Intro concept B, the TV screen (src/intro-tv.js): a rounded screen on a navy page showing the intro video's first frame,
+//  smeared and washed light (public/intro-tv.webp, made from the same frame), with a greeting, a short line about me and Enter.
+//  Which intro runs: `introStyle` below ('tv' or 'camera'). Add ?intro=camera or ?intro=tv to the URL to compare them.
+// ─────────────────────────────────────────────────────────────
+export const introStyle = 'tv';
+export const introTv = {
+  poster: stillScreen.poster,
+  posterWebp: stillScreen.posterWebp,
+  posterSize: stillScreen.posterSize,
+  posterAlt: stillScreen.posterAlt,
+  video: stillScreen.video,
+  hello: 'Hi,',
+  title: 'I am Rohit',
+  body: 'Product designer, 3.5 years in the game.\nI start with the business, diagnose the real problem, then design and build the answer.',   // \n = line break
+  ui: { ...stillScreen.ui, scroll: 'Scroll' },      // the cue under the screen: scrolling lifts the screen away
 };
 
 content.reminder = reminder; // so modules can read it from `content`
+content.reminders = reminders;
 
 // Details inside the contact booklet. [swap] with your real ones. Email and links come from `contact` above.
 content.contact.card = {

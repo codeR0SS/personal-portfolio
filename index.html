@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Amatic+SC:wght@700&family=Courier+Prime:wght@400;700&family=Pinyon+Script&family=Gaegu:wght@400;700&family=Caveat:wght@400;600&family=Bodoni+Moda:opsz,wght@6..96,400..700&display=swap" rel="stylesheet" />
 <link rel="preload" as="image" href="/intro-poster.webp" fetchpriority="high" />
 <style>/* first-paint guards, before the main stylesheet arrives */
-body{background:#0a100e}#intro{position:fixed;inset:0;z-index:20;background:#0a100e url(/intro-poster.webp) center/cover no-repeat}#enter{opacity:0;visibility:hidden}</style>
+body{background:#0e0d0c}#intro{position:fixed;inset:0;z-index:20;background:#0e0d0c}#enter,#backWork,#introMute{opacity:0;visibility:hidden}</style>
 </head>
 <body class="locked light-text">
 <canvas id="bg"></canvas>
 
 <div id="intro">
-  <video id="introVideo" poster="/intro-poster.webp" muted playsinline preload="auto"></video>
+  <video id="introVideo" poster="/intro-poster.webp" muted playsinline preload="none"></video>
   <video id="transitionVideo" muted playsinline preload="none" src="/transition.mp4"></video>
   <video id="loopVideo" muted loop playsinline preload="none" src="/loop.mp4"></video>
   <div id="introFallback" hidden>
@@ -24,6 +24,7 @@ body{background:#0a100e}#intro{position:fixed;inset:0;z-index:20;background:#0a1
     <div class="i-sea"><i></i><i></i><i></i></div>
     <p class="i-line">a quiet beach, somewhere in Goa</p>
   </div>
+  <div id="still"></div>
   <div class="i-ui">
     <div class="i-row">
       <div class="i-b"><button id="enter" disabled aria-describedby="enterNote">Enter the Beach</button><span class="i-note" id="enterNote" role="tooltip">Take a detox trip down the beach</span></div>

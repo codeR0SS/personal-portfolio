@@ -1,0 +1,91 @@
+/* ── Intro concept B: "enter the TV" (src/tvEnter.js) ──
+   .tvx is the scroll container (the page itself is locked); its tall track holds a sticky stage. In the stage, bottom to top:
+   the navy page (.tvx-bg), the clipped reveal (.tvx-reveal: the full-viewport video, and over it the screen's own picture layer
+   .tvx-scr with the shade behind the type and a vignette), the copy (.tvx-frame > .tvx-win > .tvx-copy, never clipped), the scroll
+   cue and the corner controls. Everything except the clip-path is driven from --p (0..1, eased) here. */
+.tvx-root{--tv-ink:#14171b;--tv-navy:#08111b;--tv-cream:#f3ecd9;position:absolute;inset:0;color:var(--tv-cream);font-family:var(--sans)}
+.tvx{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.tvx::-webkit-scrollbar{display:none}
+.tvx-track{position:relative;height:280vh}
+.tvx-stage{--p:0;--t:min(1,calc(var(--p) * 2));                       /* --t: the copy's own 0..1, done by p = .5 */
+  position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+
+.tvx-bg{position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 50%,#0d1a28 0%,var(--tv-navy) 62%,#050b12 100%);opacity:calc(1 - min(1,var(--p) / .9))}
+
+/* the reveal: the video never changes size; the clip-path (set by tvEnter.js) cuts it to the TV's outline and opens out */
+.tvx-reveal{position:absolute;inset:0;overflow:hidden;clip-path:inset(18% 12% round 5% / 9%)}
+.tvx-reveal video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(calc(1.12 - .12 * var(--p)))}
+.tvx-scr{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;pointer-events:none}
+.tvx-glow{opacity:calc(1 - min(1,var(--p) / .8))}
+.tvx-glow{position:absolute;inset:0;                                    /* a soft shade behind the type, and a vignette at the glass's edge */
+  background:linear-gradient(to top,rgba(6,10,8,.45),rgba(6,10,8,0) 24%),                 /* under the scroll cue, over the sand */
+             radial-gradient(56% 50% at 50% 50%,rgba(6,10,8,.42),rgba(6,10,8,.18) 62%,transparent 85%),
+             radial-gradient(120% 120% at 50% 50%,transparent 58%,rgba(4,8,6,.4) 100%)}
+/* will-change only while it moves; once it is full the clip goes */
+.tvx-moving .tvx-reveal{will-change:clip-path}
+.tvx-moving .tvx-reveal video,.tvx-moving .tvx-scr,.tvx-moving .tvx-copy{will-change:transform,opacity}
+.tvx-full .tvx-reveal{clip-path:none}
+.tvx-full .tvx-scr,.tvx-full .tvx-bg{visibility:hidden}
+
+/* the TV window: its size is the layout box the clip starts from and the container the type is sized against
+   (corner sizes --rx/--ry and the bow of the edges --bt top/bottom, --bs sides, as fractions of the box) */
+.tvx-frame{position:absolute;inset:0;display:grid;place-items:center;padding:clamp(64px,10vh,110px) clamp(16px,5vw,72px)}
+.tvx-win{--rx:.055;--ry:.095;--bt:.014;--bs:.007;width:min(100%,1120px,calc((100dvh - 170px) * 1.76));aspect-ratio:1.76;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;container-type:inline-size}
+
+.tvx-copy{display:grid;justify-items:center;text-align:center;padding:6% 7%;color:var(--tv-cream);text-shadow:0 2px 16px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.4);
+  transform:translateY(calc(var(--t) * -6vh)) scale(calc(1 + .15 * var(--t)));opacity:calc(1 - var(--t))}
+/* headline: a script "Hi," over the capitals. The capitals use Bodoni's text cut (opsz 28, 600) so the hairlines of M, H, R stay
+   visible at display sizes, open tracking so no two letters touch, line-height 1 so nothing is cut, and the script sits clear of them */
+.tvx-h{margin:0;display:grid;justify-items:center;font-weight:400}
+.tvx-hello{font:400 clamp(56px,11.5cqi,184px)/1.05 'Pinyon Script',cursive;margin-bottom:-.04em;padding:0 .3em;transform:translateX(-3%)}
+.tvx-title{font:600 clamp(34px,9.2cqi,148px)/1 'Bodoni Moda',Georgia,serif;font-variation-settings:'opsz' 28;letter-spacing:.03em;text-transform:uppercase;padding-left:.03em;white-space:nowrap}
+.tvx-body{margin:clamp(14px,2.4cqi,28px) 0 0;max-width:46ch;font:500 clamp(14px,1.55cqi,19px)/1.45 var(--sans);color:#f6f1e4}
+.tvx-body span{display:block;text-wrap:balance}   /* each line of the text (split at \n) on its own, balanced if it wraps */
+
+/* the scroll cue, on the screen under the copy: a word and a line that runs downwards; gone by p = .1 */
+.tvx-cue{margin:0;padding-bottom:clamp(12px,3.4cqi,34px);display:grid;justify-items:center;gap:8px;pointer-events:none;
+  font:600 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--tv-cream);text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:calc(1 - min(1,var(--p) * 10))}
+.tvx-cue span{padding-left:.24em}
+.tvx-cue i{position:relative;width:1px;height:clamp(22px,3.6cqi,40px);overflow:hidden;background:rgba(243,236,217,.28)}
+.tvx-cue i::after{content:"";position:absolute;left:0;top:0;width:1px;height:45%;background:var(--tv-cream);animation:tvx-cue 2.2s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes tvx-cue{0%{transform:translateY(-100%)}70%,100%{transform:translateY(230%)}}
+
+/* corner controls: the clip's own sound, and skip (which jumps to the end: the full video and the entry buttons) */
+.tvx-bar{position:absolute;top:clamp(12px,2.4vh,24px);right:clamp(12px,2.4vw,28px);display:flex;align-items:center;gap:6px;transition:opacity .5s ease,visibility .5s}
+.tvx-snd,.tvx-skip{min-height:44px;padding:0 12px;border:0;background:none;color:#cdd3da;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:22px;text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .2s ease,background .2s ease,opacity .35s ease,visibility .35s}
+.tvx-snd{display:flex;align-items:center;gap:8px}
+.tvx-snd svg{width:18px;height:18px;flex:none}
+.tvx-snd .w{display:none}
+.tvx-snd[aria-pressed=true] .w{display:inline}
+.tvx-snd[aria-pressed=true] .x{display:none}
+.tvx-skip{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.tvx-snd:hover,.tvx-skip:hover{color:#fff;background:rgba(0,0,0,.28)}
+.tvx-snd:focus-visible,.tvx-skip:focus-visible{outline:2px solid var(--tv-cream);outline-offset:2px}
+#intro.tvx-end .tvx-skip{opacity:0;visibility:hidden;pointer-events:none}
+.tvx-ended .tvx-bar{opacity:0;visibility:hidden;pointer-events:none}
+.tvx-ended .tvx{overflow:hidden}                                          /* moved on: the scroll is frozen at the full video */
+#intro.go .tvx-root{opacity:0;transition:opacity .9s ease .7s}             /* the drone clip (under this) has come up: let it show */
+
+/* the entry buttons (main.js / style.css) only come in once the video fills the screen; the bar they sit in lets scrolling through */
+#intro.tvx-mode .i-ui{pointer-events:none}
+#intro.tvx-mode:not(.tvx-end) #enter,#intro.tvx-mode:not(.tvx-end) #backWork,#intro.tvx-mode:not(.tvx-end) #introMute{opacity:0;visibility:hidden;pointer-events:none}
+#intro.tvx-mode #enter,#intro.tvx-mode #backWork,#intro.tvx-mode #introMute{transition:opacity .45s ease,visibility .45s,transform .4s,background .25s,color .25s}
+
+/* reduced motion: no scroll animation; the final state (full video, buttons) is shown at once */
+.tvx-rm .tvx-track{height:100%}
+.tvx-rm .tvx-cue{display:none}
+@media (prefers-reduced-motion:reduce){
+  .tvx-cue i::after{animation:none}
+}
+
+/* phones and narrow tablets: a portrait screen sized in vw/vh so it keeps its shape on tall screens, and a shorter scroll */
+@media (max-width:759px){
+  .tvx-track{height:220vh}
+  .tvx-frame{padding:64px 16px}
+  .tvx-win{--rx:.08;--ry:.065;--bt:.01;--bs:.012;width:min(100%,calc((100dvh - 168px) * .8));aspect-ratio:4/5}
+  .tvx-copy{padding:8% 6% 4%}
+  .tvx-hello{font-size:clamp(52px,22cqi,112px)}
+  .tvx-title{font-size:clamp(28px,11.6cqi,60px)}
+  .tvx-body{font-size:clamp(14px,4.4cqi,17px)}
+  .tvx-bar{top:8px;right:8px}
+}

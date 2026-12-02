@@ -11,6 +11,9 @@ import { createContact } from './contact.js';
 import { content } from './content.js';
 import { createSideNav } from './sidenav.js';
 import { createOffice } from './office.js';
+import { mountStill } from './still.js';
+import { mountTvEnter } from './tvEnter.js';
+import { stillScreen, introTv, introStyle } from './content.js';
 
 const $ = (id) => document.getElementById(id);
 render();
@@ -62,7 +65,7 @@ requestAnimationFrame(frame);
 
 // ── intro: plays /intro.mp4 if you add one, else a generated sunrise ──
 const video = $('introVideo');
-let ready = { scene: false, fonts: false, min: false, video: true, tv: false };
+let ready = { scene: false, fonts: false, min: false, video: false };
 // Load the two big clips one after the other (intro first, then the drone clip) and only start/show the intro once it can play
 // through, so a refresh never shows half-decoded frames or stutters while both fight for bandwidth.
 const tvEl = $('transitionVideo'), lv = $('loopVideo');
@@ -83,25 +86,28 @@ function loadTransition() {
   // the sand and chair photos are only needed after the intro: fetch them quietly once the clips are on their way
   setTimeout(() => ['/sand.webp', '/ai-chair.webp', '/ai-shadow.webp', '/office-night.webp', '/office-day.webp', '/bottle-body.webp', '/bottle-scroll.webp', '/bottle-cork.webp', '/bottle-twine.webp'].forEach((u) => { const i = new Image(); i.decoding = 'async'; i.src = u; }), 1500);
 }
-// The generated sunrise is only a fallback; it never shows while a video is present.
-function showFallback() { video.hidden = true; $('introFallback').hidden = false; loadTransition(); }
-async function probeVideo() {
-  try {
-    const r = await fetch('/intro.mp4', { method: 'HEAD' });
-    if (r.ok && (r.headers.get('content-type') || '').startsWith('video')) {
-      video.src = '/intro.mp4';
-      ready.video = false;
-      video.addEventListener('timeupdate', () => { if (video.duration && video.duration - video.currentTime <= 2) { ready.video = true; check(); } });
-      video.addEventListener('ended', () => { ready.video = true; check(); });
-      video.addEventListener('error', () => { ready.video = true; showFallback(); check(); });
-      let started = false;
-      const begin = () => { if (started) return; started = true; video.play().catch(() => { ready.video = true; check(); }); };
-      video.addEventListener('playing', () => { video.classList.add('on'); loadTransition(); }, { once: true });
-      if (video.readyState >= 4) begin(); else { video.addEventListener('canplaythrough', begin, { once: true }); setTimeout(begin, 7000); }
-    } else showFallback();
-  } catch { showFallback(); }
-}
-probeVideo();
+// ── intro screen (camera: still.js, or the TV: tvEnter.js) comes first and leads into the intro clip. The entry buttons are
+//    enabled 4 s after the clip starts and reach full strength when the intro calls back (clip ended / skipped / scrolled
+//    through the TV; the TV shows them only once its video fills the screen). ──
+let entryTimer = 0;
+video.addEventListener('canplaythrough', loadTransition, { once: true });       // the drone clip follows once the intro is buffered
+video.addEventListener('error', loadTransition, { once: true });
+video.addEventListener('playing', () => {
+  video.classList.add('on'); loadTransition();
+  if (!entryTimer) entryTimer = setTimeout(() => { ready.video = true; check(); }, 4000);
+}, { once: true });
+// Two intro concepts share this contract; ?intro=camera|tv in the URL overrides `introStyle` (content.js) for comparing them.
+const introPick = new URLSearchParams(location.search).get('intro') || introStyle;
+const mountIntro = introPick === 'camera' ? (el, done, o) => mountStill(el, stillScreen, done, o) : (el, done, o) => mountTvEnter(el, introTv, done, o);
+const still = mountIntro($('still'), (reason, { focusWasHere } = {}) => {
+  ready.video = ready.min = ready.fonts = ready.scene = true; check();
+  $('intro').classList.add('i-end');
+  if (focusWasHere) {                                                // keyboard users land on the first entry button (it can only take
+    let n = 0; const tryFocus = () => { $('enter').focus({ preventScroll: true }); if (document.activeElement !== $('enter') && ++n < 40) requestAnimationFrame(tryFocus); };
+    requestAnimationFrame(tryFocus);                                  // focus once its fade-in has made it visible)
+  }
+}, { video });
+$('still').addEventListener('still:sound', (e) => audio.duck(e.detail.on));      // the clip's own sound steps the waves aside
 
 document.fonts.ready.then(() => { ready.fonts = true; check(); });
 setTimeout(() => { ready.min = true; check(); }, 3400);
@@ -213,6 +219,7 @@ function backToIntro() {                                    // the very first pa
 }
 function enter() {
   if (leaving || entered) return; leaving = true;
+  still.finish();                                                    // the clip's sound and the skip link retire
   if (!introMuted && !audio.isOn()) audio.toggle(true);
   if (reduce || tv.error || tv.readyState < 2) return startNote();
   $('intro').classList.add('go');
@@ -231,6 +238,7 @@ const office = createOffice({
   onExit: () => { office.hide(); Lt = 0; Nt = NOTE.end; },
 });
 $('backWork').addEventListener('click', () => {
+  still.finish();
   if (leaving || entered) return; leaving = true;
   if (!introMuted && !audio.isOn()) audio.toggle(true);
   $('intro').classList.add('skip');

@@ -112,7 +112,7 @@ h3{font:500 24px/1.1 var(--serif);margin-bottom:6px}
 .contact .foot{margin-top:32px;font:400 11px var(--mono)!important;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
 
 /* intro */
-#intro{position:fixed;inset:0;z-index:20;background:#0a100e url(/intro-poster.webp) center/cover no-repeat;color:#fff6e6;display:flex;align-items:center;justify-content:center;transition:opacity 1.2s ease,visibility 1.2s;overflow:hidden}
+#intro{position:fixed;inset:0;z-index:20;background:#0e0d0c;color:#fff6e6;display:flex;align-items:center;justify-content:center;transition:opacity 1.2s ease,visibility 1.2s;overflow:hidden;overflow:clip}
 #intro.gone{opacity:0;visibility:hidden;pointer-events:none}
 #introVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #introFallback{position:absolute;inset:0;background:linear-gradient(#141c4a 0%,#5b4a8f 45%,#ff9b6a 72%,#ffd7a0 100%)}
@@ -123,6 +123,12 @@ h3{font:500 24px/1.1 var(--serif);margin-bottom:6px}
 #intro.go #enter,#intro.go #introMute,#intro.go #backWork,#intro.skip #enter,#intro.skip #introMute,#intro.skip #backWork,#intro.go .i-note,#intro.skip .i-note{opacity:0;visibility:hidden;pointer-events:none}
 #intro.finish{transition:opacity 1.8s cubic-bezier(.4,0,.2,1),visibility 1.8s}
 #introFallback[hidden],#introVideo[hidden]{display:none}
+/* the still screen (src/still.js) sits over the clip until it is pressed; the entry buttons come in quieter while the clip
+   still plays and reach full strength when it ends or is skipped */
+#still{position:absolute;inset:0}
+#intro:not(.i-end) .i-ui{opacity:.82;transition:opacity .8s ease}
+#intro.i-end .i-ui{opacity:1;transition:opacity .8s ease}
+#intro.go #still .st-bar,#intro.skip #still .st-bar{opacity:0;visibility:hidden;pointer-events:none}
 .i-sun{position:absolute;left:50%;top:70%;width:min(30vw,240px);aspect-ratio:1;margin-left:calc(min(30vw,240px)/-2);border-radius:50%;background:radial-gradient(#fff6d8,#ffd27a 60%,#ff9a5a);box-shadow:0 0 120px 40px rgba(255,170,100,.55);animation:rise 3.4s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes rise{from{transform:translateY(40%)}to{transform:translateY(-95%)}}
 .i-sea{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(#1d5a85,#0b2a4a);overflow:hidden}
@@ -555,12 +561,26 @@ body.lab-on .az-sheet{transform:translate(-50%,-50%) scale(var(--z,1)) rotate(-.
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5cqw;padding:12cqw 10cqw}
 .rm-veins{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(225,225,220,.16);stroke-width:1.4;pointer-events:none}
 .rm-sun{position:relative;flex:none;width:max(30px,11cqw);height:max(30px,11cqw);border-radius:50%;border:.7cqw solid #bdb8ac;opacity:.85;box-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.7)}
-.rm-msg{position:static;margin:0;text-align:center;font:600 max(17px,7.2cqw)/1.5 'Instrument Sans',system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#cfcabd;
+.rm-msg{position:static;margin:0;text-align:center;font:600 clamp(17px,7.2cqw,34px)/1.5 'Instrument Sans',system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#cfcabd;
   text-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.15),0 0 6px rgba(0,0,0,.35)}
 .rm-rule{width:22cqw;height:1.6px;background:#a9a498;opacity:.7;box-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
 .rm-sign{position:static;margin:0;font:600 max(24px,10.5cqw) 'Caveat',cursive;color:#c4bfb2;text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.14)}
 #remind.done .rm-card{transform:translate(-50%,-50%) rotate(-1.2deg) scale(1.03);box-shadow:0 34px 60px -8px rgba(30,20,8,.62),0 4px 10px rgba(30,20,8,.4),inset 0 0 0 1.5px rgba(255,255,255,.07),inset 0 3px 7px rgba(255,255,255,.16),inset 0 -22px 38px rgba(0,0,0,.55)}
 @media (max-aspect-ratio:1/1){.rm-card{width:min(86vw,calc(65vh * .72));padding:10cqw 8cqw}}
+/* the stone keeps its look; these rules only stack the reminders in one grid cell (so the card is as tall as the tallest) and cross-fade them */
+.rm-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rm-msg,.rm-note{display:grid;align-items:center;max-width:100%}
+.rm-msg span,.rm-note span{grid-area:1/1;min-width:0;overflow-wrap:break-word;text-wrap:balance;opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease}
+.rm-msg span.on,.rm-note span.on{opacity:1;transform:none}
+.rm-msg span.was,.rm-note span.was{transform:translateY(-8px)}
+.rm-note{margin:-2.5cqw 0 0;text-align:center;font:500 clamp(11px,3.6cqw,17px)/1.45 'Instrument Sans',system-ui,sans-serif;letter-spacing:.06em;color:#b9b4a7;text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.12)}
+button.rm-sun{appearance:none;-webkit-appearance:none;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.rm-sun::after{content:"";position:absolute;inset:-10px;border-radius:50%}       /* a 44px+ tap target around the 30px+ circle */
+button.rm-sun:focus-visible{outline:2px solid #e4dfd1;outline-offset:5px}
+.rm-tap{position:absolute;left:0;right:0;bottom:4.4cqw;margin:0;text-align:center;font:500 clamp(9px,2.7cqw,12px) var(--mono);letter-spacing:.22em;text-transform:uppercase;color:rgba(207,202,189,.42);opacity:0;transition:opacity .6s ease;pointer-events:none}
+#remind.done.live:not(.tapped):not(.solo) .rm-tap{opacity:1}
+#remind.done.live .rm-card{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){.rm-msg span,.rm-note span,.rm-tap{transition:none}.rm-msg span,.rm-note span{transform:none!important}}
 /* About-me: ruled notebook page (same torn border) with a perforation strip, a clipped black-photo polaroid and brown doodles */
 .note-body{position:relative;padding:clamp(30px,5vw,40px) clamp(30px,5vw,50px) clamp(30px,5vw,40px) clamp(54px,9vw,78px)}
 .note-body::before{content:"";position:absolute;inset:22px 22px 22px 20px;background:repeating-linear-gradient(transparent 0 25px,rgba(107,45,27,.15) 25px 26px);pointer-events:none}

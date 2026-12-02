@@ -1,4 +1,4 @@
-import { content as c } from './content.js';
+import { content as c, reminders } from './content.js';
 
 // "A reminder to me and everyone": a slate-grey stone with the message engraved in it, buried under sand. The visitor wipes the sand away
 // (mouse drag or finger). The cover is a canvas of drifted sand; wiping erases it with a soft brush, darkens the
@@ -7,14 +7,33 @@ import { content as c } from './content.js';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 
+// Which reminder to show: the one after the one shown last visit. If storage is blocked we cannot know, so pick at random.
+const LAST_KEY = 'goa-portfolio:reminder-last', SEEN_KEY = 'goa-portfolio:reminder-tapped';
+function pickStart(n) {
+  if (n < 2) return 0;
+  let idx;
+  try {
+    const raw = localStorage.getItem(LAST_KEY), last = raw === null ? NaN : parseInt(raw, 10);
+    idx = Number.isInteger(last) && last >= 0 && last < n ? (last + 1) % n : 0;   // first ever visit (or a stale value): start at the top
+    localStorage.setItem(LAST_KEY, String(idx));
+  } catch { idx = Math.floor(Math.random() * n); }
+  return idx;
+}
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
 export function createRemind() {
-  const root = document.getElementById('remind'), r = c.reminder;
+  const root = document.getElementById('remind'), r = c.reminder, list = reminders.slice(0, 4);
+  const hasNote = list.some((x) => x.note), who = String(r.sign || '').replace(/^[\s—–-]+/, '') || 'Rohit';
   root.innerHTML = `
     <div class="rm-base"></div>
     <article class="rm-card" id="rmCard">
       <svg class="rm-veins" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 120 C70 100 120 150 190 130 S330 90 410 140"/><path d="M40 560 C80 470 60 420 130 380 S210 300 190 230"/><path d="M300 0 C320 60 280 110 330 170 S390 250 360 330"/></svg>
-      <i class="rm-sun" aria-hidden="true"></i>
-      <p class="rm-msg">${r.message}</p><span class="rm-rule"></span><p class="rm-sign">${r.sign}</p></article>
+      <button class="rm-sun" id="rmNext" type="button" aria-label="${esc(r.another)}"></button>
+      <p class="rm-msg" aria-hidden="true">${list.map((x, i) => `<span data-i="${i}">${esc(x.text)}</span>`).join('')}</p><span class="rm-rule"></span>
+      <p class="rm-sign"><span aria-hidden="true">${esc(r.sign)}</span><span class="rm-sr">${esc(who)}</span></p>
+      ${hasNote ? `<p class="rm-note" aria-hidden="true">${list.map((x, i) => `<span data-i="${i}">${esc(x.note)}</span>`).join('')}</p>` : ''}
+      <p class="rm-tap" id="rmTap" aria-hidden="true">${esc(r.tapHint)}</p>
+      <div class="rm-sr" id="rmLive" aria-live="polite" aria-atomic="true"></div></article>
     <canvas class="rm-cover" id="rmCover"></canvas>
     <canvas class="rm-fx" id="rmFx"></canvas>
     <i class="rm-brush" id="rmBrush" aria-hidden="true"></i>
@@ -169,7 +188,7 @@ export function createRemind() {
   function setProg(p) { p = clamp(p); bar.style.transform = `scaleX(${p.toFixed(3)})`; pct.textContent = Math.round(p * 100) + '%'; }
   function finish() {
     if (done) return; done = true; root.classList.add('done'); brush.classList.remove('on'); stopDemo(); setProg(1);
-    cover.style.pointerEvents = 'none';
+    cover.style.pointerEvents = 'none'; syncTab();
   }
   function move(e) {
     if (!wiping) return;
@@ -195,9 +214,33 @@ export function createRemind() {
   cover.addEventListener('pointerup', up); cover.addEventListener('pointercancel', up);
   root.querySelector('#rmBury').addEventListener('click', () => {
     done = false; moved = 0; root.classList.remove('done', 'wiped'); cover.style.pointerEvents = live ? 'auto' : 'none';
-    paintCover(); setProg(0); if (live) scheduleDemo(1400);
+    paintCover(); setProg(0); syncTab(); if (live) scheduleDemo(1400);
   });
   root.querySelector('#rmSkip').addEventListener('click', finish);        // for anyone who would rather not wipe
+
+  // ---- rotating reminders: the next one on each visit, and on a tap / click / Enter / Space ----
+  const msgs = [...root.querySelectorAll('.rm-msg span')], notes = [...root.querySelectorAll('.rm-note span')];
+  const nextBtn = root.querySelector('#rmNext'), liveReg = root.querySelector('#rmLive');
+  let cur = pickStart(list.length), tapped = false;
+  try { tapped = sessionStorage.getItem(SEEN_KEY) === '1'; } catch { /* storage blocked: the hint just hides for this page view */ }
+  const stackSet = (els, i, prev) => els.forEach((el, k) => { el.classList.toggle('on', k === i); el.classList.toggle('was', k === prev && k !== i); });
+  function show(i, prev = -1) {
+    cur = i; stackSet(msgs, i, prev); stackSet(notes, i, prev);
+    liveReg.textContent = prev < 0 ? '' : list[i].text + (list[i].note ? '. ' + list[i].note : '');       // announced once, only when the visitor changes it
+    if (prev >= 0) setTimeout(() => { if (cur !== prev) { msgs[prev]?.classList.remove('was'); notes[prev]?.classList.remove('was'); } }, 460);
+  }
+  function another() {
+    if (list.length < 2) return;
+    show((cur + 1) % list.length, cur);
+    if (!tapped) { tapped = true; root.classList.add('tapped'); try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* storage blocked */ } }
+  }
+  show(cur); root.classList.toggle('tapped', tapped); root.classList.toggle('solo', list.length < 2);
+  cardEl.addEventListener('click', (e) => { if (root.classList.contains('done') && root.classList.contains('live')) another(); });   // the button's own click bubbles here, so it is handled once
+  // Enter and Space are also the page's "scroll on" keys: on this button they should only change the reminder, not move the page.
+  nextBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+  // The control stays out of the tab order while the stone is buried or off screen.
+  const syncTab = () => { nextBtn.tabIndex = root.classList.contains('done') && root.classList.contains('live') ? 0 : -1; };
+  syncTab();
 
   // A ghost hand shows the gesture once the section is on screen and nobody has touched it: it drags a brush ring across the top of the stone,
   // really clearing a stripe, then fades. It runs again after a long idle spell (until the visitor has wiped at all).
@@ -234,7 +277,7 @@ export function createRemind() {
     update(C, D = 0) {
       const key = C + D * 7; if (Math.abs(key - last) < 0.0004) return; last = key;
       const was = live; live = C > 0.95 && D < 0.02; cover.style.pointerEvents = live && !done ? 'auto' : 'none';
-      root.classList.toggle('live', live);
+      root.classList.toggle('live', live); syncTab();
       if (live && !was && !done && !moved) { if (!paintedLive) { paintedLive = true; paintCover(); setProg(0); } scheduleDemo(1300); } else if (!live && was) { stopDemo(); brush.classList.remove('on'); }
     },
   };
