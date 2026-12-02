@@ -48,10 +48,10 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
     <div class="tvx">
       <div class="tvx-track">
         <div class="tvx-stage">
-          <div class="tvx-bg" aria-hidden="true"></div>
+          <div class="tvx-bg" aria-hidden="true"><i class="tvx-perf t"></i><i class="tvx-perf b"></i></div>
           <div class="tvx-reveal">
             <div class="tvx-amb" aria-hidden="true"></div>
-            <div class="tvx-scr" aria-hidden="true"><i class="tvx-glow"></i><i class="tvx-edge"></i><i class="tvx-leak"></i><i class="tvx-grain"></i><i class="tvx-flick"></i></div>
+            <div class="tvx-scr" aria-hidden="true"><i class="tvx-glow"></i><i class="tvx-edge"></i><i class="tvx-leak"></i><i class="tvx-grain"></i></div>
           </div>
           <div class="tvx-frame">
             <div class="tvx-win">
@@ -107,9 +107,14 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
     const ar = pw / ph, cW = Math.min(geo.W, geo.H * ar), cH = cW / ar;
     const cover = Math.max(geo.W / cW, geo.H / cH), end = Math.min(cover, MAX_END_ZOOM);
     stage.style.setProperty('--s0', (cover * 1.12).toFixed(4));
+    stage.style.setProperty('--blur', (1.8 / (cover * 1.12)).toFixed(3) + 'px');   // ~1.8px on screen whatever the zoom (the blur is applied before the scale)
     stage.style.setProperty('--s1', end.toFixed(4));
     stage.style.setProperty('--band', f((geo.H - cH) / 2) + 'px');        // where the picture's top/bottom edges sit, unscaled
     stage.style.setProperty('--fade', f(cH * 0.1) + 'px');
+    stage.style.setProperty('--gt', f(geo.T) + 'px');                     // the black above and below the TV, for the film's sprocket rows
+    stage.style.setProperty('--gb', f(geo.B) + 'px');
+    stage.style.setProperty('--gl', f(geo.L) + 'px');                     // and beside it (phones run the film vertically)
+    stage.style.setProperty('--gr', f(geo.R) + 'px');
     root.classList.toggle('tvx-fit', end < cover - 0.01);
     lastClip = -1; paint(true);
   }

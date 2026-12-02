@@ -12,6 +12,19 @@
   position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
 
 .tvx-bg{position:absolute;inset:0;background:#000;opacity:calc(1 - min(1,var(--p) / .9))}
+/* vintage film stock: a row of sprocket holes hugging the TV above and below, warm light through them, redder at the ends
+   to match the leaks. A mask punches the holes; the row sits on the black and fades with it as the TV opens. */
+.tvx-perf{position:absolute;left:0;right:0;height:var(--g);opacity:.42;      /* spans the whole black band; the holes sit out toward the screen edge */
+  --hole:min(20px,var(--g) * .32);                                         /* hole height */
+  --cl:max(6px,min(36px,var(--g) - var(--hole) - 10px));                   /* space between the holes and the TV: ~36px where the band allows */
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>"),
+    linear-gradient(90deg,#a8402a,#b9814e 14%,#cfa46b 34%,#d4ad74 50%,#cfa46b 66%,#b9814e 86%,#a8402a);
+  background-blend-mode:soft-light,normal;
+  -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='32'><rect x='12' y='1' width='22' height='30' rx='4.5'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='32'><rect x='12' y='1' width='22' height='30' rx='4.5'/></svg>");
+  -webkit-mask-size:auto var(--hole);mask-size:auto var(--hole);
+  -webkit-mask-repeat:repeat-x;mask-repeat:repeat-x}
+.tvx-perf.t{--g:var(--gt,64px);top:0;-webkit-mask-position:center calc(100% - var(--cl));mask-position:center calc(100% - var(--cl))}
+.tvx-perf.b{--g:var(--gb,64px);bottom:0;-webkit-mask-position:center var(--cl);mask-position:center var(--cl)}
 
 /* the reveal: the video never changes size; the clip-path (set by tvEnter.js) cuts it to the TV's outline and opens out */
 .tvx-reveal{position:absolute;inset:0;overflow:hidden;clip-path:inset(18% 12% round 5% / 9%)}
@@ -19,7 +32,7 @@
 #intro .tvx-reveal video,.tvx-reveal video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
   transform:scale(calc(var(--s0,1.12) + (var(--s1,1) - var(--s0,1.12)) * clamp(0,(var(--p) - .2) / .8,1)));
   /* retro grade on the TV: warm, faded (lower contrast lifts the blacks and pulls the whites down, so nothing gets brighter) */
-  filter:sepia(calc(.32 * var(--f))) saturate(calc(1 - .12 * var(--f))) contrast(calc(1 - .12 * var(--f))) brightness(calc(1 - .05 * var(--f)))}
+  filter:sepia(calc(.32 * var(--f))) saturate(calc(1 - .12 * var(--f))) contrast(calc(1 - .12 * var(--f))) brightness(calc(1 - .1 * var(--f))) blur(calc(var(--blur,1.6px) * var(--f)))}
 #intro .tvx-clear .tvx-reveal video,.tvx-clear .tvx-reveal video{filter:none}
 /* tall screens, where the video ends smaller than the screen: a blurred copy of the beach fills above and below it, and the
    picture's top and bottom edges fade into it */
@@ -32,22 +45,16 @@
 .tvx-scr i{position:absolute;inset:0}
 
 /* retro film look on the screen (all of it fades with --f as you scroll in) */
-.tvx-leak{mix-blend-mode:screen;animation:tvx-leak 7s ease-in-out infinite;     /* a red-orange burn on the right edge, a faint warm one bottom-left */
-  background:radial-gradient(30% 78% at 104% 50%,rgba(236,58,26,.62),rgba(214,70,30,.22) 50%,transparent 74%),
-             radial-gradient(26% 40% at -4% 97%,rgba(226,118,50,.26),transparent 70%)}
-@keyframes tvx-leak{0%,100%{opacity:.82}45%{opacity:1}61%{opacity:.7}62%{opacity:1}63%{opacity:.85}}
+.tvx-leak{mix-blend-mode:screen}                                       /* red-orange burns: the right edge and the top-left corner */
+.tvx-leak::before,.tvx-leak::after{content:"";position:absolute;inset:0;animation:tvx-leak 7s ease-in-out infinite}
+.tvx-leak::before{background:radial-gradient(30% 78% at 104% 50%,rgba(236,58,26,.62),rgba(214,70,30,.22) 50%,transparent 74%)}
+.tvx-leak::after{background:radial-gradient(34% 52% at -3% -4%,rgba(236,58,26,.55),rgba(214,70,30,.2) 50%,transparent 74%);
+  animation-duration:10s;animation-delay:-6s}                            /* its own slower beat, so the two never pulse together */
+@keyframes tvx-leak{0%,100%{opacity:1}50%{opacity:.45}}                   /* glow, slowly dim, slowly come back */
 .tvx-edge{box-shadow:inset 0 0 70px 22px rgba(8,5,3,.62),inset 0 0 18px 4px rgba(8,5,3,.5)}   /* burned, smoky edges */
 .tvx-grain{inset:-30px!important;opacity:.16;mix-blend-mode:overlay;animation:tvx-grain .5s steps(1) infinite;   /* crawling film grain */
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}
 @keyframes tvx-grain{0%{transform:translate(0,0)}25%{transform:translate(-14px,9px)}50%{transform:translate(8px,-12px)}75%{transform:translate(-6px,-4px)}}
-/* the flicker: nothing for a few seconds, then a dip or a flash for a frame or two, like an old projector or tape */
-.tvx-flick{background:#000;opacity:0;animation:tvx-flick 6.4s infinite}
-@keyframes tvx-flick{
-  0%,31%{opacity:0;background:#000;animation-timing-function:steps(1,end)}
-  31.6%{opacity:.16}  32.3%{opacity:0}  33%{opacity:.09}  33.6%{opacity:0}
-  71%{opacity:0;background:#fff1dc}  71.5%{opacity:.07}  72.1%{opacity:0;background:#000}
-  86%{opacity:0}  86.5%{opacity:.12}  87.2%{opacity:0}
-  100%{opacity:0}}
 .tvx-glow{position:absolute;inset:0;                                    /* a soft shade behind the type, and a vignette at the glass's edge */
   background:linear-gradient(to top,rgba(6,10,8,.45),rgba(6,10,8,0) 24%),                 /* under the scroll cue, over the sand */
              radial-gradient(56% 50% at 50% 50%,rgba(6,10,8,.42),rgba(6,10,8,.18) 62%,transparent 85%),
@@ -61,8 +68,8 @@
 /* the TV window: its size is the layout box the clip starts from and the container the type is sized against
    (corner sizes --rx/--ry and the bow of the edges --bt top/bottom, --bs sides, as fractions of the box) */
 /* the screen takes nearly the whole page: ~64px clear above and below (room for the controls), ~2.5vw at the sides */
-.tvx-frame{position:absolute;inset:0;display:grid;place-items:center;padding:clamp(56px,7vh,72px) clamp(16px,2.5vw,40px)}
-.tvx-win{--rx:.055;--ry:.095;--bt:.014;--bs:.007;width:min(100%,calc((100dvh - 128px) * 1.76));aspect-ratio:1.76;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;container-type:inline-size}
+.tvx-frame{--py:clamp(64px,7vh,72px);position:absolute;inset:0;display:grid;place-items:center;padding:var(--py) clamp(16px,2.5vw,40px)}
+.tvx-win{--rx:.055;--ry:.095;--bt:.014;--bs:.007;width:min(100%,calc((100dvh - 2 * var(--py)) * 1.76));aspect-ratio:1.76;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;container-type:inline-size}
 
 .tvx-copy{display:grid;justify-items:center;text-align:center;padding:6% 7%;color:var(--tv-cream);text-shadow:0 2px 16px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.4);
   transform:translateY(calc(var(--t) * -6vh)) scale(calc(1 + .15 * var(--t)));opacity:calc(1 - var(--t))}
@@ -90,7 +97,8 @@
   100%{transform:translateY(calc(var(--mw) * .85));opacity:0}}
 
 /* corner controls: the clip's own sound, and skip (which jumps to the end: the full video and the entry buttons) */
-.tvx-bar{position:absolute;top:clamp(12px,2.4vh,24px);right:clamp(12px,2.4vw,28px);display:flex;align-items:center;gap:6px;transition:opacity .5s ease,visibility .5s}
+.tvx-bar{position:absolute;top:clamp(12px,2.4vh,24px);right:clamp(12px,2.4vw,28px);display:flex;align-items:center;gap:6px;padding:0 4px;border-radius:26px;background:rgba(6,4,3,.82);   /* a dark label over the sprocket row */
+  transition:opacity .5s ease,visibility .5s}
 .tvx-snd,.tvx-skip{min-height:44px;padding:0 12px;border:0;background:none;color:#cdd3da;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:22px;text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .2s ease,background .2s ease,opacity .35s ease,visibility .35s}
 .tvx-snd{display:flex;align-items:center;gap:8px}
 .tvx-snd svg{width:18px;height:18px;flex:none}
@@ -116,14 +124,21 @@
 .tvx-rm .tvx-cue{display:none}
 @media (prefers-reduced-motion:reduce){
   .tvx-dot{animation:none;opacity:.8}
-  .tvx-leak,.tvx-grain,.tvx-flick{animation:none}
+  .tvx-leak::before,.tvx-leak::after,.tvx-grain{animation:none}
 }
 
 /* phones and narrow tablets: a portrait screen sized in vw/vh so it keeps its shape on tall screens, and a shorter scroll */
 @media (max-width:759px){
   .tvx-track{height:220vh}
-  .tvx-frame{padding:60px 12px 40px}
-  .tvx-win{--rx:.08;--ry:.055;--bt:.008;--bs:.012;width:100%;aspect-ratio:auto;height:min(calc(100dvh - 100px),150vw)}   /* tall, filling the phone */
+  .tvx-frame{--px:32px;padding:60px var(--px) 40px}                       /* side margins wide enough for a sprocket row */
+  .tvx-win{--rx:.08;--ry:.055;--bt:.008;--bs:.012;width:100%;aspect-ratio:auto;height:min(calc(100dvh - 100px),calc((100vw - 2 * var(--px)) * 1.8))}   /* tall, filling the phone */
+  /* the film runs vertically on a phone: the sprocket rows sit left and right of the TV instead of above and below */
+  .tvx-perf{top:0;bottom:0;height:auto;width:var(--g);--hole:min(12px,var(--g) * .4);--cl:max(4px,min(36px,var(--g) - var(--hole) - 6px));
+    background-image:linear-gradient(180deg,#a8402a,#b9814e 14%,#cfa46b 34%,#d4ad74 50%,#cfa46b 66%,#b9814e 86%,#a8402a);background-blend-mode:normal;
+    -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='46'><rect x='1' y='12' width='30' height='22' rx='4.5'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='46'><rect x='1' y='12' width='30' height='22' rx='4.5'/></svg>");
+    -webkit-mask-size:var(--hole) auto;mask-size:var(--hole) auto;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y}
+  .tvx-perf.t{--g:var(--gl,32px);left:0;right:auto;-webkit-mask-position:calc(100% - var(--cl)) center;mask-position:calc(100% - var(--cl)) center}
+  .tvx-perf.b{--g:var(--gr,32px);right:0;left:auto;-webkit-mask-position:var(--cl) center;mask-position:var(--cl) center}
   .tvx-copy{padding:8% 6% 4%}
   .tvx-hello{font-size:clamp(52px,22cqi,112px)}
   .tvx-title{font-size:clamp(28px,11.6cqi,60px)}
