@@ -216,6 +216,7 @@ function backToIntro() {                                    // the very first pa
   stopLoop();
   try { tv.pause(); tv.currentTime = 0; } catch { /* clip not ready */ }
   try { video.currentTime = 0; video.play().catch(() => {}); } catch { /* fallback scene */ }
+  still.resume?.();                                          // the TV intro: scrolling up from here goes back into the TV
 }
 function enter() {
   if (leaving || entered) return; leaving = true;

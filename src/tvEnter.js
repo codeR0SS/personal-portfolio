@@ -12,13 +12,14 @@ import './tvEnter.css';
 //
 //   mountTvEnter(containerEl, data, onDone, { video })  same contract as mountStill:
 //   - onDone(reason, { focusWasHere }) once: 'end' (scrolled through) | 'skip' | 'reduced' (reduced motion: final state at once)
-//   - returns { skip(), finish() }; fires 'still:sound' ({ detail: { on } }) on the container when the clip's own sound starts/stops
+//   - returns { skip(), finish(), resume() }; fires 'still:sound' ({ detail: { on } }) on the container when the clip's own sound starts/stops
 //   - while it runs it puts `tvx-mode` on #intro, plus `tvx-end` once the video fills the screen (the entry buttons show then)
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const easeInOut = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x));      // ease-in-out (sine), applied to the raw scroll progress
 const f = (n) => n.toFixed(2);
+const MAX_END_ZOOM = 1.6;   // on tall screens the video ends at most 1.6x its "whole frame" size: ≥ 62% of its width visible
 
 // The CRT outline as a path in the stage's pixels: the box x0,y0 → x1,y1 with rounded corners (rx, ry) pulled in, and each edge
 // bowed outwards (bt top/bottom, bs sides) so it just touches the box at its middle. With every size at 0 it is a plain rectangle.
@@ -37,7 +38,7 @@ function crtPath(x0, y0, x1, y1, rx, ry, bt, bs) {
 }
 
 export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
-  const ui = data.ui || {};
+  const ui = data.ui || {}, [pw, ph] = data.posterSize || [1280, 720];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const intro = containerEl.closest('#intro') || containerEl;
   const root = document.createElement('section');
@@ -49,7 +50,8 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
         <div class="tvx-stage">
           <div class="tvx-bg" aria-hidden="true"></div>
           <div class="tvx-reveal">
-            <div class="tvx-scr" aria-hidden="true"><i class="tvx-glow"></i></div>
+            <div class="tvx-amb" aria-hidden="true"></div>
+            <div class="tvx-scr" aria-hidden="true"><i class="tvx-glow"></i><i class="tvx-edge"></i><i class="tvx-leak"></i><i class="tvx-grain"></i><i class="tvx-flick"></i></div>
           </div>
           <div class="tvx-frame">
             <div class="tvx-win">
@@ -57,7 +59,7 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
                 <h1 class="tvx-h"><span class="tvx-hello">${esc(data.hello)}</span> <span class="tvx-title">${esc(data.title)}</span></h1>
                 <p class="tvx-body">${String(data.body || '').split('\n').map((l) => `<span>${esc(l)}</span>`).join(' ')}</p>
               </div>
-              <p class="tvx-cue" aria-hidden="true"><span>${esc(ui.scroll)}</span><i></i></p>
+              <p class="tvx-cue" aria-hidden="true"><span class="tvx-mouse"><i class="tvx-wheel"></i><i class="tvx-dot"></i></span><span class="tvx-cue-t">${esc(ui.scroll)}</span></p>
             </div>
           </div>
           <div class="tvx-bar">
@@ -78,7 +80,9 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
   let video = opts.video;
   if (!video) { video = document.createElement('video'); video.poster = data.posterWebp || data.poster; }
   video.muted = true; video.loop = true; video.playsInline = true; video.setAttribute('playsinline', '');
-  reveal.prepend(video);
+  reveal.insertBefore(video, scr);
+  const amb = $('.tvx-amb');
+  amb.style.backgroundImage = `url("${data.posterWebp || data.poster}")`;
 
   let done = false, ended = false, soundOn = false, emitted = false, inView = true, pauseT = 0, armed = false;
 
@@ -96,6 +100,17 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
     // the screen's own layer (scrim behind the type, vignette) is laid out at the window's size; as the clip opens it
     // is stretched with a transform to the open area
     Object.assign(scr.style, { left: f(geo.L) + 'px', top: f(geo.T) + 'px', width: f(geo.w) + 'px', height: f(geo.h) + 'px' });
+    // The video is laid out "contain" (the whole frame, centred) and scaled with a transform. In the TV it is scaled up to
+    // cover the screen (x1.12 for a slight push-in). Where covering would crop more than ~40% of the frame's width (tall
+    // phones), it ends pulled back so at least ~60% of the width shows, so the clip's centred "Out Of Office" title stays whole,
+    // and a blurred copy of the beach fills the space above and below. Elsewhere it ends exactly covering, as before.
+    const ar = pw / ph, cW = Math.min(geo.W, geo.H * ar), cH = cW / ar;
+    const cover = Math.max(geo.W / cW, geo.H / cH), end = Math.min(cover, MAX_END_ZOOM);
+    stage.style.setProperty('--s0', (cover * 1.12).toFixed(4));
+    stage.style.setProperty('--s1', end.toFixed(4));
+    stage.style.setProperty('--band', f((geo.H - cH) / 2) + 'px');        // where the picture's top/bottom edges sit, unscaled
+    stage.style.setProperty('--fade', f(cH * 0.1) + 'px');
+    root.classList.toggle('tvx-fit', end < cover - 0.01);
     lastClip = -1; paint(true);
   }
 
@@ -105,7 +120,8 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
 
   function paint(force) {
     stage.style.setProperty('--p', p.toFixed(4));
-    root.classList.toggle('tvx-full', p >= 0.999);                     // fully open: no clip, no will-change
+    root.classList.toggle('tvx-full', p >= 0.999);
+    root.classList.toggle('tvx-clear', p >= 0.8);                       // the retro grade has faded out: drop the filter                    // fully open: no clip, no will-change
     root.classList.toggle('tvx-moving', p > 0.001 && p < 0.999);
     if (!done) {
       const atEnd = p >= 0.95;
@@ -203,6 +219,14 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
       reach('skip'); done = true; ended = true;
       root.classList.add('tvx-ended'); setSound(false); removeEventListener('keydown', onKey);
       clearTimeout(pauseT); pauseT = setTimeout(() => { if (intro.classList.contains('go')) video.pause(); pauseT = 0; }, 2200);
+    },
+    // The visitor has scrolled back from the beach to this page (main.js backToIntro): it lands on the full video with the
+    // entry buttons, and the scroll is live again, so scrolling up plays the transition back into the TV and "Hi, I am Rohit".
+    resume() {
+      if (!done) return;
+      done = false; clearTimeout(pauseT); pauseT = 0;
+      root.classList.remove('tvx-ended'); addEventListener('keydown', onKey);
+      target = rawP(); kick(); paint(true); syncPlay();
     },
   };
 }
