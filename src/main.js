@@ -36,7 +36,7 @@ const par = { x: 0, y: 0 };
 let parLastX = '', parLastY = '', parDirty = true;
 const parEls = [];                                              // filled once the layers exist (see layoutWorld)
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;   // the first frame's timestamp can predate `last`: never step backwards
   if (!reduce) {                                                  // mouse parallax: only the layers on screen, only while it is still moving
     par.x += (mouse.x - par.x) * Math.min(1, dt * 4); par.y += (mouse.y - par.y) * Math.min(1, dt * 4);
     const px = par.x.toFixed(4), py = par.y.toFixed(4);
