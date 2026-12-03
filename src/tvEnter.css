@@ -115,6 +115,7 @@
 
 /* the entry buttons (main.js / style.css) only come in once the video fills the screen; the bar they sit in lets scrolling through */
 #intro.tvx-mode{background:#000}
+#intro.tvx-mode #introVideo{visibility:visible}                        /* index.html hides it until the TV is built */
 #intro.tvx-mode .i-ui{pointer-events:none}
 #intro.tvx-mode:not(.tvx-end) #enter,#intro.tvx-mode:not(.tvx-end) #backWork,#intro.tvx-mode:not(.tvx-end) #introMute{opacity:0;visibility:hidden;pointer-events:none}
 #intro.tvx-mode #enter,#intro.tvx-mode #backWork,#intro.tvx-mode #introMute{transition:opacity .45s ease,visibility .45s,transform .4s,background .25s,color .25s}

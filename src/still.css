@@ -92,3 +92,4 @@
   .st-meta dd{margin-bottom:10px}
   .st-bar{top:8px;right:8px}
 }
+#intro:has(.st) #introVideo{visibility:visible}                         /* index.html hides it until the camera intro is built */
