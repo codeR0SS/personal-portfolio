@@ -32,9 +32,9 @@ export const content = {
     label: 'Works & case studies',
     title: 'Things I made, and why.',
     items: [
-      { n: '01', title: 'Renewal Check', tag: 'UX case study · PolicyBazaar', year: '2026',
-        desc: '[swap] Redesigning the insurance renewal moment so people understand what they are paying for before they pay.',
-        href: '#', hue: 'teal' },
+      { n: '01', title: 'Renewal Check', tag: 'UX case study · Self-initiated', year: '2026',
+        desc: 'A renewal verdict for PolicyBazaar that can say “stay”, and names the public source behind its answer.',
+        href: '/case-studies/renewal-check.html', hue: 'teal' },
       { n: '02', title: 'BumpRegain', tag: 'Product design · Health', year: '2026',
         desc: '[swap] An app for postpartum recovery, shaped by user research and a lot of listening.',
         href: '#', hue: 'coral' },
@@ -106,7 +106,8 @@ export const content = {
 //  All placeholder text is marked [swap]; replace with the real story and numbers.
 // ─────────────────────────────────────────────────────────────
 export const studies = [
-  { // 01 Renewal Check
+  { // 01 Renewal Check: the finished case study is its own page (public/case-studies), shown in the popup instead of the fields below
+    page: '/case-studies/renewal-check.html',
     role: 'Product Designer', timeline: '[swap] 8 weeks', team: '[swap] 1 designer · 1 PM · 3 engineers', tools: 'Figma · Maze · Notion',
     tldr: '[swap] Renewal is the one moment a customer looks hard at what they pay for. We redesigned it so people understand their cover, spot gaps and renew with confidence, instead of abandoning at the price.',
     problem: '[swap] Customers reached the renewal page with no clear picture of what their policy covered, what had changed since last year, or why the premium moved. Many dropped off or bought a cheaper plan they did not need.',
@@ -334,10 +335,10 @@ content.contact.card = {
 // ─────────────────────────────────────────────────────────────
 export const board = {
   title: 'PROJECTED IMPACT',
-  disclaimer: 'All figures are projections, not measured results.',
+  disclaimer: 'All figures are projections unless tagged MEAS.',
   featured: [
-    { symbol: 'RNWL', name: 'Renewal Check', metric: 'renewal completion', projected: '+00 to 00%', direction: 'up', confidence: 'low',
-      basis: '[swap] Estimated from funnel drop-off data and 5-second tests; not yet measured.', href: '#case-renewal-check' },
+    { symbol: 'RNWL', name: 'Renewal Check', metric: '14-day switch rate', projected: 'NOT TESTED', direction: 'up', confidence: 'low', tag: 'TBD',
+      basis: 'Not user-tested yet, so no projection. The provisional metric is the share of users who act on a switch suggestion within 14 days.', href: '#case-renewal-check' },
     { symbol: 'BMPR', name: 'BumpRegain', metric: 'week-4 retention', projected: '+00 to 00%', direction: 'up', confidence: 'medium',
       basis: '[swap] Estimated from diary-study completion and concept-test feedback.', href: '#case-bumpregain' },
     { symbol: 'KATH', name: 'Forgotten Architecture of India', metric: 'time in viewer', projected: '+0 to 0 MIN', direction: 'up', confidence: 'low',
@@ -345,8 +346,8 @@ export const board = {
   ],
   groups: [
     { label: 'Product projections', rows: [
-      { symbol: 'RNWL', name: 'Renewal Check', metric: 'drop-off at price step', projected: '-00 to 00%', direction: 'down', good: true, confidence: 'low',
-        basis: '[swap] Estimated from the current funnel and the redesigned summary tests.', href: '#case-renewal-check' },
+      { symbol: 'RNWL', name: 'Renewal Check', metric: 'can say what carries over', projected: 'TO TEST', direction: 'up', confidence: 'low', tag: 'PLAN',
+        basis: 'Planned: a prototype test with five people from the interview pool, against the current renewal screen.', href: '#case-renewal-check' },
       { symbol: 'BMPR', name: 'BumpRegain', metric: 'confidence rating', projected: '+0.0 to 0.0 PTS', direction: 'up', confidence: 'low',
         basis: '[swap] Estimated from concept-test ratings, small sample.', href: '#case-bumpregain' },
       { symbol: 'KATH', name: 'Forgotten Architecture of India', metric: 'awareness reach', projected: '+00 to 00%', direction: 'up', confidence: 'low',
@@ -355,8 +356,8 @@ export const board = {
         basis: '[swap] Say how you estimated this.', href: '#case-next' },
     ] },
     { label: 'Research signals', rows: [
-      { symbol: 'DCSN', name: 'Renewal Check', metric: 'time to decide', projected: '-00 to 00%', direction: 'down', good: true, confidence: 'medium',
-        basis: '[swap] Estimated from timed 5-second tests against the old page.', href: '#case-renewal-check' },
+      { symbol: 'ASK1', name: 'Renewal Check', metric: 'asked for one answer', projected: '3 OF 6', direction: 'up', confidence: 'low', measured: true,
+        basis: 'Six interviews: 3 of 6 asked for one recommendation instead of a menu of options.', href: '#case-renewal-check' },
       { symbol: 'ROUT', name: 'BumpRegain', metric: 'routines completed', projected: '+0 to 0 /WK', direction: 'up', confidence: 'low',
         basis: '[swap] Estimated from the two-week diary study.', href: '#case-bumpregain' },
       { symbol: 'CLUB', name: 'Berlin Club Hangout', metric: 'friends per room', projected: '+0 to 0', direction: 'up', confidence: 'low',
@@ -366,7 +367,7 @@ export const board = {
     ] },
   ],
   crawl: [
-    { code: 'PROJ', text: 'Projected to cut renewal drop-off at the price step (Renewal Check)', href: '#case-renewal-check' },
+    { code: 'TBD', text: 'Est. impact for Renewal Check: none yet. Not user-tested; the 14-day switch rate is the metric to watch', href: '#case-renewal-check' },
     { code: 'EST', text: 'Est. gentler week-4 retention for BumpRegain, based on diary-study feedback', href: '#case-bumpregain' },
     { code: 'PROJ', text: 'Projected longer time in the Kath-Kuni viewer, from comparable 3D explainers', href: '#case-forgotten-architecture' },
     { code: 'EST', text: '[swap] Est. result for your next case study', href: '#case-next' },

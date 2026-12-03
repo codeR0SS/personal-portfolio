@@ -277,6 +277,8 @@ body.cs-on .cs-win{transform:none;filter:none}
 .cs-steps i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#2a2523;color:#fff;font:italic 400 18px var(--serif)}
 .cs-fig{margin:20px 0 0;aspect-ratio:16/9;border-radius:18px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 .cs-fig span{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.9);text-shadow:0 1px 8px rgba(0,0,0,.2);padding:8px 14px;background:rgba(0,0,0,.14);border-radius:99px}
+.cs-scroll.cs-doc{display:block;padding:0;overflow:hidden}                /* a case study with its own page fills the window */
+.cs-frame{display:block;width:100%;height:100%;border:0;background:#fff}
 .cs-side{position:sticky;top:10px;display:flex;flex-direction:column;align-items:center;gap:20px}
 .bubble{position:relative;width:min(100%,168px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;padding:16px;color:#fff;isolation:isolate}
 .bubble::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 38%,var(--b1),var(--b2));filter:blur(7px);z-index:-1}

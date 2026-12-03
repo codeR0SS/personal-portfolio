@@ -186,8 +186,18 @@ export function fillCase(i, kind = 'works') {
   document.getElementById('csCount').textContent = `${i + 1} / ${S.length}`;
   document.getElementById('csKind').textContent = lab ? 'ai experiment' : 'case study';
   document.getElementById('csB').textContent = lab ? 'A' : 'C';
-  document.getElementById('csLink').href = it.href || '#';
-  document.getElementById('csScroll').innerHTML = `
+  document.getElementById('csLink').href = s.page || it.href || '#';
+  const scroll = document.getElementById('csScroll');
+  scroll.classList.toggle('cs-doc', !!s.page);
+  if (s.page) {                                      // a finished case study with its own page: show that page in the window
+    scroll.innerHTML = `<iframe class="cs-frame" src="${s.page}" title="${it.title} case study"></iframe>`;
+    const f = scroll.firstElementChild;
+    f.addEventListener('load', () => {               // keys pressed inside the page don't reach this one: pass Escape up so it still closes
+      try { f.contentWindow.addEventListener('keydown', (e) => { if (e.key === 'Escape') dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); }); } catch { /* not same-origin */ }
+    }, { once: true });
+    return;
+  }
+  scroll.innerHTML = `
     <article class="cs-main" data-hue="${hue}">
       <h2 class="cs-title">${it.title} ${it.year ? `<span>${it.year}</span>` : ''}</h2>
       <p class="cs-tag">${lab ? `AI experiment · ${it.tag}` : it.tag}</p>
@@ -204,5 +214,5 @@ export function fillCase(i, kind = 'works') {
       ${sec("What's next", `<p>${s.next}</p>`)}
     </article>
     <aside class="cs-side" aria-label="Key results">${bubbles}</aside>`;
-  document.getElementById('csScroll').scrollTop = 0;
+  scroll.scrollTop = 0;
 }
