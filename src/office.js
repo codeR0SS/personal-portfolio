@@ -36,7 +36,7 @@ const G_CARE = '<path d="M0 12C-14 3-14 -9-6 -10c4 0 6 2 6 5 0 -3 2 -5 6 -5 8 1 
 const G_CV = '<path d="M-9 -13h13l7 7v19h-20z"/><path d="M4 -13v7h7"/><path d="M-5 1h12M-5 6h8"/>';
 
 // board links -> the case-study popup (index in works / playground items); '#case-next' has no write-up yet
-const CASES = { '#case-renewal-check': [0, 'works'], '#case-bumpregain': [1, 'works'], '#case-forgotten-architecture': [2, 'works'], '#case-berlin-club': [0, 'lab'] };
+const CASES = { '#case-renewal-check': [0, 'works'], '#case-hireaide': [1, 'works'], '#case-lillia': [2, 'works'], '#case-bumpregain': [3, 'works'], '#case-forgotten-architecture': [4, 'works'], '#case-berlin-club': [0, 'lab'] };
 
 const hot = (cls, extra = '') => `<polygon class="${cls}" points="${PTS}" ${extra}/>`;
 
@@ -236,7 +236,7 @@ export function createOffice({ openCase, onExit }) {
       <span class="w-cover" style="--a:${h[0]};--b:${h[1]}"><em>${it.n || String(i + 1).padStart(2, '0')}</em><i>${it.tag}</i></span><b>${it.title}</b></button>`; }).join('')}</div>`;
   }
   function body(kind) {
-    if (kind === 'works') return { title: 'My Works', sub: '3 case studies', html: tiles(c.works.items.slice(0, 3), 'works', (it, i) => it.hue || LAB_HUES[i % 4]) };
+    if (kind === 'works') return { title: 'My Works', sub: '5 case studies', html: tiles(c.works.items.slice(0, 5), 'works', (it, i) => it.hue || LAB_HUES[i % 4]) };
     if (kind === 'ai') return { title: 'AI Explorations', sub: `${c.playground.items.length} experiments`, html: tiles(c.playground.items, 'lab', (it, i) => LAB_HUES[(i + 1) % 4]) };
     if (kind === 'care') {
       const li = (a) => a.map((t) => `<li>${t}</li>`).join(''), d = deskData, ph = d.philosophy;

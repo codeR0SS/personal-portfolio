@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HireAide AI-Native Workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a long scroll case study. Narrow text column on the left, wide annotated screens below it, module banners with a laptop render on the right. Light only, tied to the deck's blue. */
+:root{
+  --bg:#ffffff;
+  --ink:#0d1526;
+  --muted:#586279;
+  --line:#e2e8f3;
+  --blue:#2563eb;
+  --tint:#eef4ff;
+  --before:#fff3d6;
+  --before-ink:#7a5200;
+  --after:#e3f6ea;
+  --after-ink:#176138;
+  --f-display:"Geist","Helvetica Neue",Arial,sans-serif;
+  --f-serif:"Instrument Serif",Georgia,serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --wrap:1120px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-display);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--blue)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.12;margin:0;letter-spacing:-.02em}
+p{margin:0}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:500;margin-bottom:14px}
+.lede{font-size:19px;color:var(--muted);max-width:64ch}
+section{padding:88px 0 0}
+h2{font-size:clamp(30px,4.4vw,46px);font-weight:600;max-width:20ch}
+h3{font-size:clamp(22px,2.6vw,28px);font-weight:600}
+h4{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.sec-head{display:grid;gap:18px;margin-bottom:40px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:24px;height:56px}
+.nav strong{font-weight:600;white-space:nowrap;font-size:15px}
+.nav ul{min-width:0;display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a{display:block;padding:6px 12px;border-radius:999px;font-size:14px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.nav a:hover,.nav a:focus-visible{background:var(--tint);color:var(--blue)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* hero */
+.hero{padding:72px 0 0;background:linear-gradient(180deg,#dbe9ff 0%,#eef4ff 55%,#fff 100%)}
+.hero h1{font-size:clamp(38px,6.6vw,76px);font-weight:600;max-width:15ch;letter-spacing:-.035em;line-height:1.02}
+.hero h1 em{font-family:var(--f-serif);font-weight:400;font-style:italic;letter-spacing:-.02em}
+.hero .sub{font-size:clamp(18px,2.2vw,22px);color:#34405a;margin-top:22px;max-width:46ch}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:6px;padding:5px 10px;margin-bottom:22px}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:44px;border-top:1px solid rgba(13,21,38,.14)}
+.meta div{padding:16px 20px 0 0}
+.meta dt{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:6px 0 0;font-size:15px;font-weight:500}
+.hero-img{margin-top:48px}
+.hero-img img{margin:0 auto;border-radius:16px 16px 0 0}
+
+/* figures */
+.fig{margin:0}
+.fig button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:zoom-in;overflow:hidden}
+.fig button:hover{border-color:#b9c9ee}
+.fig img{width:100%}
+.fig figcaption{font-size:14px;color:var(--muted);margin-top:10px;max-width:70ch}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 9px;margin-bottom:10px}
+.tag.before{background:var(--before);color:var(--before-ink)}
+.tag.after{background:var(--after);color:var(--after-ink)}
+.stack{display:grid;gap:36px;margin-top:40px}
+
+/* cards */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g-impact{grid-template-columns:1.4fr 1fr 1fr}
+.card{background:var(--tint);border-radius:16px;padding:24px}
+.card .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);margin-bottom:34px;display:block}
+.card h4{margin-bottom:8px}
+.card p{font-size:15.5px;color:#3c4760}
+.card.plain{background:#fff;border:1px solid var(--line)}
+.card.plain .k{margin-bottom:14px}
+.card.strong{background:var(--blue);color:#fff}
+.card.strong .k,.card.strong p{color:#e4ecff}
+.card.strong h4{font-size:22px}
+.quiet{color:var(--muted)}
+
+/* module banner */
+.module{margin-top:96px;padding-top:0}
+.banner{display:grid;grid-template-columns:5fr 7fr;align-items:stretch;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#b4d3fb,#fff1d8)}
+.banner .t{padding:48px 40px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.banner h2{font-size:clamp(32px,4.2vw,50px);max-width:12ch}
+.banner .eyebrow{margin:0}
+.banner img{width:100%;height:100%;object-fit:cover;object-position:left center}
+
+/* two-col text */
+.split{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start}
+.split.rev{grid-template-columns:7fr 5fr}
+.split .txt{display:grid;gap:18px}
+.split .txt p{color:#2e3850}
+.callout{border-left:3px solid var(--blue);padding:4px 0 4px 18px;color:var(--ink)}
+.callout.warn{border-color:#d9822b}
+.callout b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);margin-bottom:4px;font-weight:500}
+.callout.warn b{color:#a85a10}
+.panel{background:var(--tint);border-radius:18px;padding:24px;display:grid;gap:18px}
+.panel img{border-radius:12px}
+
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:12px 20px;font-weight:500;font-size:15px;margin-top:6px}
+.btn:hover{background:var(--blue)}
+.deep{margin-top:72px}
+.deep>.eyebrow{margin-bottom:10px}
+.deep h3{margin-bottom:12px}
+.deep .intro{max-width:64ch;color:var(--muted);margin-bottom:32px}
+
+/* funnel */
+.funnel{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s}
+.funnel div{position:relative;background:var(--blue);color:#fff;padding:26px 22px 28px;font-weight:600;font-size:19px;min-height:128px;display:flex;align-items:flex-end}
+.funnel div:nth-child(1){border-radius:16px 0 0 16px}
+.funnel div:nth-child(4){border-radius:0 16px 16px 0}
+.funnel div:nth-child(2){background:#3b79ee}
+.funnel div:nth-child(3){background:#a9c6f7;color:var(--ink)}
+.funnel div:nth-child(4){background:var(--blue)}
+.funnel div::before{counter-increment:s;content:counter(s);position:absolute;top:18px;left:22px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-family:var(--f-mono);font-size:13px}
+.funnel div:nth-child(3)::before{background:rgba(13,21,38,.12)}
+.funnel-note{font-size:14px;color:var(--muted);margin-top:14px;text-align:center}
+
+.audit{display:grid;gap:0;border-top:1px solid var(--line)}
+.audit div{padding:18px 0;border-bottom:1px solid var(--line)}
+.audit h4{margin-bottom:4px}
+.audit p{font-size:15.5px;color:var(--muted)}
+
+.insight h4{color:var(--blue);margin-bottom:10px;font-size:16px}
+.insight ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15.5px;color:#34405a}
+
+.metric-big{font-size:clamp(24px,3vw,32px);font-weight:600;line-height:1.15;margin-bottom:12px;letter-spacing:-.02em}
+
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(10,16,30,.88);display:none;align-items:center;justify-content:center;z-index:50;padding:24px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff}
+.lb button{position:absolute;top:14px;right:16px;background:#fff;border:0;border-radius:999px;width:40px;height:40px;font-size:20px;cursor:pointer}
+
+footer{margin-top:120px;border-top:1px solid var(--line);padding:32px 0 56px;color:var(--muted);font-size:14px}
+
+@media (max-width:900px){
+  .meta{grid-template-columns:repeat(2,1fr);row-gap:8px}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3,.g-impact{grid-template-columns:1fr}
+  .split,.split.rev{grid-template-columns:1fr;gap:28px}
+  .banner{grid-template-columns:1fr}
+  .banner .t{padding:32px 24px}
+  .banner img{height:260px;object-position:left top}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  section{padding-top:64px}
+  .g2,.g4{grid-template-columns:1fr}
+  .funnel{grid-template-columns:1fr 1fr}
+  .funnel div:nth-child(n){border-radius:0}
+  .funnel div:nth-child(1){border-radius:16px 0 0 0}
+  .funnel div:nth-child(2){border-radius:0 16px 0 0}
+  .funnel div:nth-child(3){border-radius:0 0 0 16px}
+  .funnel div:nth-child(4){border-radius:0 0 16px 0}
+  .nav strong{display:none}
+  .nav ul{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <strong>HireAide case study</strong>
+    <ul>
+      <li><a href="#context">Context</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#job-creation">Job creation</a></li>
+      <li><a href="#shortlisting">Shortlisting</a></li>
+      <li><a href="#copilot">Co-pilot</a></li>
+      <li><a href="#pushback">Pushback</a></li>
+      <li><a href="#reflection">Reflection</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="pill">Pre-launch v1</span>
+    <h1>Designing HireAide's <em>AI-native</em> workflow</h1>
+    <p class="sub">I turned a working MVP with AI in name only into a hiring flow where AI scores, guides and fails gracefully, and the interviewer keeps the final say.</p>
+    <dl class="meta">
+      <div><dt>Role</dt><dd>Solo product designer</dd></div>
+      <div><dt>Team</dt><dd>2 frontend engineers, 1 PM</dd></div>
+      <div><dt>Stage</dt><dd>Pre-launch, AI-native hiring platform</dd></div>
+      <div><dt>Reported to</dt><dd>Founder, a practicing recruiter</dd></div>
+    </dl>
+    <div class="hero-img">
+      <img src="img/hero.jpg" width="1800" height="678" alt="HireAide dashboard with an AI metric recommendations card, a job list and an interview schedule">
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="context">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Context</div>
+      <h2>A working MVP. Not yet a trustworthy product.</h2>
+      <p class="lede">I was the solo product designer on HireAide, an AI-powered interview management platform. I worked with 2 frontend engineers and 1 PM, and reported to a founder who is a practicing recruiter and hiring executive. The MVP's core logic worked. Almost nothing else was designed.</p>
+    </div>
+    <div class="grid g4">
+      <div class="card"><span class="k">Operational constraint</span><h4>Small team, full ownership</h4><p>Sole designer across all 8 core product areas, with no room to go deep everywhere.</p></div>
+      <div class="card"><span class="k">Time constraint</span><h4>A fixed v1 launch date</h4><p>Not a soft target. It directly shaped how much re-invention was realistic.</p></div>
+      <div class="card"><span class="k">Technical constraint</span><h4>Existing architecture had to stay</h4><p>A full rebuild meant months more engineering time. The brief was to modernize and add AI within the current bones.</p></div>
+      <div class="card"><span class="k">User constraint</span><h4>No access to external users</h4><p>The founder kept the product in stealth, so no outside validation was possible before ship.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="who">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Who and why</div>
+      <h2>Two users. Two connected problems.</h2>
+    </div>
+    <div class="grid g2">
+      <div class="card plain"><span class="k">User</span><h4>Interviewer / Recruiter</h4><p>The same role in HireAide's context. They create jobs, shortlist candidates, and conduct and evaluate interviews. The primary user across nearly every screen in this case study.</p></div>
+      <div class="card plain"><span class="k">User</span><h4>Candidate</h4><p>The person being evaluated. They meet HireAide only during the live interview itself (video, MCQ screens, Focused Mode), so the design for them is about clarity under pressure.</p></div>
+      <div class="card"><span class="k">User problem</span><h4>Interviewers had a functional but dated, low-trust tool</h4><p>Outdated flows and underused AI meant interviewers couldn't fully rely on the product to help them make a real hiring decision.</p></div>
+      <div class="card"><span class="k">Business problem</span><h4>A pre-launch product needed to earn its market position</h4><p>Two goals of roughly equal weight: differentiate against established AI-hiring players before launch, and give customers a real cut in hiring cost and time, the product's core value proposition.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Problem deep dive</div>
+      <h2>Two obvious gaps, one deadline</h2>
+    </div>
+    <figure class="fig">
+      <button type="button" data-zoom aria-label="Enlarge image"><img src="img/outdated.jpg" width="1800" height="493" loading="lazy" alt="Two screens from the original MVP showing dated forms and an applicant review screen"></button>
+    </figure>
+    <div class="grid g2" style="margin-top:24px">
+      <div><h4>Outdated experience</h4><p class="quiet" style="margin-top:6px">Onboarding, forms and interview screens lagged current product standards, with no real attention paid to hierarchy, flow or feedback states.</p></div>
+      <div><h4>AI present in name but unused</h4><p class="quiet" style="margin-top:6px">Despite an explicit "AI-native" mandate from the founder, AI capability barely shaped the actual experience. It was present in name, not in function.</p></div>
+    </div>
+    <p class="callout" style="margin-top:32px;max-width:70ch"><b>The work</b>Close both gaps at once. Modernize the experience and make AI a genuine part of how the product functions, not a bolted-on feature.</p>
+    <h3 style="margin-top:40px">Four goals for every screen</h3>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card plain"><span class="k">Goal 1</span><h4>Show the AI's state, not just its output</h4></div>
+      <div class="card plain"><span class="k">Goal 2</span><h4>Keep the human's final say on what can't be undone</h4></div>
+      <div class="card plain"><span class="k">Goal 3</span><h4>Anchor AI judgment to criteria people set</h4></div>
+      <div class="card plain"><span class="k">Goal 4</span><h4>Design for AI failure as seriously as success</h4></div>
+    </div>
+  </div>
+</section>
+
+<section id="research">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Research</div>
+      <h2>Borrow trust from the market, spend originality where it counts</h2>
+      <p class="lede">The product was in stealth, so no external testing was possible. To manage that risk, I anchored decisions in a structured comparative analysis across five products in the AI-hiring space. I looked at real AI usage versus surface-level, layout patterns, and gaps to close.</p>
+    </div>
+    <figure class="fig">
+      <button type="button" data-zoom aria-label="Enlarge image"><img src="img/board.jpg" width="1800" height="580" loading="lazy" alt="Competitor analysis board in Figma with screens from five AI-hiring products laid out in rows"></button>
+      <figcaption>The competitor analysis board. Select it to zoom.</figcaption>
+    </figure>
+    <h3 style="margin:56px 0 24px">Major insights from competitors</h3>
+    <div class="grid g2" style="gap:36px 56px">
+      <div class="insight"><h4>Job creation with JD analysis</h4><ul><li>Nudge users to create a JD on the first screen or dashboard itself, with a Create button.</li><li>Let users choose to drag and drop, write manually, or generate a JD from keywords with AI.</li></ul></div>
+      <div class="insight"><h4>Shortlisting candidates</h4><ul><li>Show top candidates by highest rating, with JD match, score and personal details in the interviewer's table after AI shortlisting.</li><li>Put the actions to move candidates to the next step upfront, for further assessment and interviews.</li></ul></div>
+      <div class="insight"><h4>Live interview using an AI co-pilot</h4><ul><li>Real-time evaluation of the candidate's answers needs to be present at every question.</li><li>A live transcript of the whole conversation helps when referring back to particular questions.</li></ul></div>
+      <div class="insight"><h4>Interview-based screening</h4><ul><li>A monitoring dashboard to check which candidates qualified, with scores and reviews, to move them into the next step.</li><li>Show the stages of the candidate's journey, from assessment round to final interview round.</li></ul></div>
+    </div>
+    <p class="callout" style="margin-top:40px;max-width:72ch"><b>What this decided</b>The research drew the line for where I could safely follow convention (job creation, navigation) and where there was no real precedent to lean on (the AI co-pilot screen). That is where I invested the most original design thinking.</p>
+  </div>
+</section>
+
+<section id="audit">
+  <div class="wrap">
+    <div class="split rev">
+      <div class="txt">
+        <div class="eyebrow" style="margin:0">Diligence check</div>
+        <h2 style="max-width:12ch">What a UX audit surfaced</h2>
+        <div class="audit">
+          <div><h4>No AI-assisted job creation</h4><p>Manual entry only. There was no AI-prompt or JD-import option.</p></div>
+          <div><h4>No progress indicator</h4><p>A long JD form gave no sense of how much was left. That added friction, not clarity.</p></div>
+          <div><h4>No preview state</h4><p>No way to see the finished JD before publishing it.</p></div>
+          <div><h4>Match scoring didn't exist yet</h4><p>Net-new. I introduced AI match scores on the dashboard, at the exact point recruiters decide who to shortlist.</p></div>
+        </div>
+      </div>
+      <figure class="fig">
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/audit.jpg" width="1104" height="1228" loading="lazy" alt="Figma board with the audited onboarding and job creation screens"></button>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="ia">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">System IA view</div>
+      <h2>One connected funnel, not eight loose screens</h2>
+      <p class="lede">I reframed HireAide's information architecture around a single hiring journey, so every downstream screen could be designed with awareness of what came before and after it.</p>
+    </div>
+    <div class="funnel" role="list">
+      <div role="listitem">Job Creation</div>
+      <div role="listitem">AI Shortlisting</div>
+      <div role="listitem">Scheduling</div>
+      <div role="listitem">Live AI Co-pilot</div>
+    </div>
+    <p class="funnel-note">Deep-dive flows are highlighted. Scheduling is covered briefly as a connective step.</p>
+  </div>
+</section>
+
+<!-- MODULE 01 -->
+<section id="job-creation" class="module">
+  <div class="wrap">
+    <div class="banner">
+      <div class="t"><div class="eyebrow">Module 01</div><h2>Job creation and JD analysis</h2><p class="quiet" style="margin-top:10px">Targets time to create a job posting.</p></div>
+      <img src="img/m1.jpg" width="1392" height="1350" loading="lazy" alt="Laptop showing the redesigned HireAide dashboard">
+    </div>
+
+    <div class="stack">
+      <figure class="fig">
+        <span class="tag before">Original MVP</span>
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/j-orig.jpg" width="1706" height="725" loading="lazy" alt="Original MVP job creation screen with yellow annotations about navigation, inconsistent styling and a confusing empty state"></button>
+        <figcaption>Poor use of the top navigation for connected tabs, no consistent component styling, a confusing position for the first task, and an empty state with no clear next step.</figcaption>
+      </figure>
+      <figure class="fig">
+        <span class="tag after">Redesign, empty state</span>
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/j-empty.jpg" width="1715" height="733" loading="lazy" alt="Redesigned empty job list with green annotations on navigation, component consistency and a clear primary action"></button>
+        <figcaption>Navigation restructured around the funnel, so Job Creation, Shortlisting, Scheduling and Interview read as one connected flow. One visual language across buttons, cards and spacing. The primary action is no longer buried inside a secondary card.</figcaption>
+      </figure>
+      <figure class="fig">
+        <span class="tag after">Redesign, filled state</span>
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/j-filled.jpg" width="1712" height="733" loading="lazy" alt="Redesigned job list with job cards, search and filters, and a scheduled interview section"></button>
+        <figcaption>A total job count to avoid ambiguity, search and filters to scan cards quickly, standardized responsive cards that show the application funnel with Open, On Hold and Closed statuses, and a scheduled interview section showing designation, time and candidate.</figcaption>
+      </figure>
+    </div>
+
+    <div class="deep">
+      <div class="eyebrow">Deep dive 01</div>
+      <h3>Job creation and JD analysis</h3>
+      <p class="intro">Every competitor I studied already handled job creation well, so I followed convention here and spent the effort on removing friction.</p>
+      <figure class="fig">
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/j-three.jpg" width="1800" height="435" loading="lazy" alt="Three screens: Create Job options, the JD builder with a progress indicator, and a Job Description preview"></button>
+      </figure>
+      <div class="grid g3" style="margin-top:24px">
+        <div><h4>AI-prompt and import</h4><p class="quiet" style="margin-top:6px;font-size:15.5px">Added AI-prompt creation and JD import alongside manual entry, closing the biggest diligence gap.</p></div>
+        <div><h4>Progress indicator</h4><p class="quiet" style="margin-top:6px;font-size:15.5px">Introduced on the long-form JD builder to reduce perceived effort and fatigue.</p></div>
+        <div><h4>Preview state</h4><p class="quiet" style="margin-top:6px;font-size:15.5px">Interviewers can now see the finished JD exactly as it will appear, before publishing.</p></div>
+      </div>
+      <div class="split" style="margin-top:48px;align-items:center">
+        <div class="txt"><h4>Job creation flow</h4><p>Walk through the flow in the Figma prototype.</p><a class="btn" href="https://www.figma.com/proto/9mZr9AykkD9kk2PnnwseLO/Hireaide_Research?node-id=40000251-115831&amp;t=mMvdO7RpWxavFU2i-1&amp;scaling=min-zoom&amp;content-scaling=fixed&amp;page-id=40000251%3A114222&amp;starting-point-node-id=40000251%3A115831&amp;show-proto-sidebar=1" target="_blank" rel="noopener">Open the prototype <span aria-hidden="true">↗</span></a></div>
+        <figure class="fig"><button type="button" data-zoom aria-label="Enlarge image"><img src="img/j-flow.jpg" width="1248" height="909" loading="lazy" alt="Job creation flow frame from the prototype"></button></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 02 -->
+<section id="shortlisting" class="module">
+  <div class="wrap">
+    <div class="banner">
+      <div class="t"><div class="eyebrow">Module 02</div><h2>AI candidate shortlisting and match scores</h2><p class="quiet" style="margin-top:10px">Targets time to shortlist, and depends on recruiters trusting the scores.</p></div>
+      <img src="img/m2.jpg" width="1392" height="1350" loading="lazy" alt="Laptop showing the candidate list with match scores">
+    </div>
+
+    <div class="stack">
+      <figure class="fig">
+        <span class="tag before">Original MVP</span>
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/s-orig.jpg" width="1724" height="594" loading="lazy" alt="Original applicant details screen with annotations about filtering, irrelevant information and a vague status"></button>
+        <figcaption>Improper navigation for filtering candidates by job, irrelevant candidate information, and a vague status that doesn't show where the application is pending in the funnel.</figcaption>
+      </figure>
+      <figure class="fig">
+        <span class="tag after">Redesign</span>
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/s-after.jpg" width="1678" height="732" loading="lazy" alt="Redesigned candidate list with a funnel, scores per round and recruiter controls"></button>
+        <figcaption>An applicant tracking funnel shows how many candidates qualified at each stage. Each candidate gets a score out of 10 and a status for the current round, based on the JD and interview performance. Recruiters can view the resume and profile, or remove a candidate manually.</figcaption>
+      </figure>
+    </div>
+
+    <div class="deep">
+      <div class="eyebrow">Deep dive 02</div>
+      <div class="split rev" style="align-items:center">
+        <div class="txt">
+          <h3>AI candidate shortlisting and match scores</h3>
+          <h4 style="margin-top:12px">A deliberate bias-mitigation choice</h4>
+          <p>Rather than letting the AI infer "good fit" freely from a resume, a common source of bias that penalizes non-traditional backgrounds or formatting, the system matches against compulsory and preferred criteria the hiring team defines upfront.</p>
+          <p class="callout warn"><b>Honest limit</b>This reduces inconsistent human judgment. It doesn't eliminate phrasing-based bias risk. It is a mitigation, not a solved problem.</p>
+        </div>
+        <figure class="fig">
+          <button type="button" data-zoom aria-label="Enlarge image"><img src="img/s-deep.jpg" width="1152" height="1350" loading="lazy" alt="Candidate list with the evaluation score column highlighted"></button>
+          <figcaption>The score comes from criteria the hiring team sets, not an open-ended relevance guess. The table shows the score; showing which criteria each candidate met is the next step (Gap 3).</figcaption>
+        </figure>
+      </div>
+      <div class="split" style="margin-top:48px;align-items:center">
+        <div class="txt"><h4>Candidate shortlisting flow</h4><p>Walk through the flow in the Figma prototype.</p><a class="btn" href="https://www.figma.com/proto/9mZr9AykkD9kk2PnnwseLO/Hireaide_Research?node-id=40000251-115831&amp;t=mMvdO7RpWxavFU2i-1&amp;scaling=min-zoom&amp;content-scaling=fixed&amp;page-id=40000251%3A114222&amp;starting-point-node-id=40000251%3A115831&amp;show-proto-sidebar=1" target="_blank" rel="noopener">Open the prototype <span aria-hidden="true">↗</span></a></div>
+        <figure class="fig"><button type="button" data-zoom aria-label="Enlarge image"><img src="img/s-flow.jpg" width="1248" height="900" loading="lazy" alt="Candidate shortlisting flow frame from the prototype"></button></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 03 -->
+<section id="copilot" class="module">
+  <div class="wrap">
+    <div class="banner">
+      <div class="t"><div class="eyebrow">Module 03</div><h2>Live AI co-pilot interview</h2><p class="quiet" style="margin-top:10px">Where trust is won or lost: the AI accept and override rate is measured here.</p></div>
+      <img src="img/m3.jpg" width="1392" height="1350" loading="lazy" alt="Laptop showing the live interview screen with video and an AI assistant panel">
+    </div>
+
+    <div class="stack">
+      <figure class="fig">
+        <span class="tag before">Original MVP</span>
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/c-orig.jpg" width="1732" height="665" loading="lazy" alt="Original interview screen with annotations about the video module, transcript placement and disabled buttons"></button>
+        <figcaption>The video call module felt out of place. There was no way to end the interview and move on. The questions sat below the video, which strained the interviewer's eyes. Transcription and analytics cards were placed haphazardly, and buttons were disabled before the interview started.</figcaption>
+      </figure>
+      <figure class="fig">
+        <span class="tag after">Redesign</span>
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/c-after.jpg" width="1645" height="732" loading="lazy" alt="Redesigned live interview with funnel, AI chatbot and transcript panel, real-time evaluation score and AI agent status"></button>
+        <figcaption>Controls for flexible, easy access to interview tools. A real-time evaluation score based on the candidate's answer, with smart insights. One organized place for the AI chatbot, note taking and live transcript. An AI agent that listens, evaluates and records a transcript.</figcaption>
+      </figure>
+    </div>
+
+    <div class="deep">
+      <div class="eyebrow">Deep dive 03, the deepest investment</div>
+      <h3>Live AI co-pilot interview</h3>
+      <p class="intro">The one screen with no real precedent to draw from. Real-time AI guidance during a live interview isn't a standardized pattern. This is where the most original design thinking went.</p>
+      <div class="split rev" style="align-items:center">
+        <div class="grid" style="gap:28px">
+          <div><h4>Result override</h4><p class="quiet" style="margin-top:6px">The interviewer can override the AI's score after the interview, because the AI may miss context a human would catch.</p></div>
+          <div><h4>Submit and Next</h4><p class="quiet" style="margin-top:6px">The AI can't reliably detect topic drift. The interviewer, not the AI, decides when a question is truly finished.</p></div>
+          <div><h4>Focused Mode</h4><p class="quiet" style="margin-top:6px">Triggers automatically on screen-share for MCQs, with larger fonts and non-essential UI stripped, for candidate clarity under pressure.</p></div>
+        </div>
+        <figure class="fig">
+          <button type="button" data-zoom aria-label="Enlarge image"><img src="img/c-focus.jpg" width="595" height="351" loading="lazy" alt="Focused Mode showing a multiple-choice question in large type with the screen-share toolbar"></button>
+          <figcaption>Focused Mode on an MCQ screen share.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="deep">
+      <div class="eyebrow">Deep dive 03, continued</div>
+      <div class="split" style="align-items:center">
+        <div class="txt">
+          <h3>Designing for AI failure, not just AI success</h3>
+          <div class="grid" style="gap:18px;margin-top:6px">
+            <p><b>Layered errors.</b> A top-level banner, a scoped panel error with Reload, and a separate chatbot error, not one generic failure state.</p>
+            <p><b>Nothing blocks the interview.</b> Video, audio, chat, transcript and Submit and Next stay fully usable while the AI layer is down.</p>
+            <p><b>Clear recovery paths, not dead ends.</b> "Reload Question" and "Restart the interview."</p>
+          </div>
+          <p class="callout warn"><b>Honest caveat</b>These states handle binary failure (working or not working). A state for when the AI is unsure, not just down, is the next trust gap I'd close (Gap 3).</p>
+        </div>
+        <figure class="fig">
+          <button type="button" data-zoom aria-label="Enlarge image"><img src="img/c-fail.jpg" width="1290" height="944" loading="lazy" alt="Interview screen showing a top-level error banner and an error inside the question panel"></button>
+        </figure>
+      </div>
+      <div class="split" style="margin-top:48px;align-items:center">
+        <div class="txt"><h4>Live AI co-pilot interview flow</h4><p>Walk through the flow in the Figma prototype.</p><a class="btn" href="https://www.figma.com/proto/9mZr9AykkD9kk2PnnwseLO/Hireaide_Research?node-id=40000251-115831&amp;t=mMvdO7RpWxavFU2i-1&amp;scaling=min-zoom&amp;content-scaling=fixed&amp;page-id=40000251%3A114222&amp;starting-point-node-id=40000251%3A115831&amp;show-proto-sidebar=1" target="_blank" rel="noopener">Open the prototype <span aria-hidden="true">↗</span></a></div>
+        <figure class="fig"><button type="button" data-zoom aria-label="Enlarge image"><img src="img/c-flow.jpg" width="1248" height="908" loading="lazy" alt="Live interview flow frame from the prototype with the Start Interview prompt"></button></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="states">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Design system</div>
+      <h2>Designing for the AI's full range of states</h2>
+      <p class="lede">From processing to output to human override. Each state was designed to keep the interviewer informed and in control.</p>
+    </div>
+    <figure class="fig">
+      <button type="button" data-zoom aria-label="Enlarge image"><img src="img/states.jpg" width="2800" height="1100" loading="lazy" alt="Grid of AI interview states: listening, analysing, not audible, load failure, evaluated score, observation, error, information, warning and success alerts, and the AI assistant button states"></button>
+      <figcaption>Every state of the AI panel and its alerts. Select it to zoom.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="pushback">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Pushback and disagreement</div>
+      <h2>Pacing and control</h2>
+      <p class="lede">I consistently pushed for more visibility for the interviewer. The team consistently pulled toward more restraint. The resolution was a genuine blend, and part of it is still an open disagreement.</p>
+    </div>
+
+    <div class="split" style="align-items:center">
+      <div class="txt">
+        <h3>Structure visibility</h3>
+        <p><b>Proposed:</b> full interview structure visible upfront, for recall.</p>
+        <p><b>Team pushed:</b> progressive disclosure, one question at a time.</p>
+        <p><b>Resolution:</b> went with progressive disclosure. The risk is still open: AI scoring latency plus failure states could leave an interviewer stuck waiting.</p>
+        <p class="callout warn"><b>Still partly disagree</b>An interview needs situational awareness, not form-filling minimalism.</p>
+      </div>
+      <figure class="fig panel" style="padding:0;overflow:hidden;border-radius:18px">
+        <button type="button" data-zoom aria-label="Enlarge image" style="border:0;border-radius:0"><img src="img/p-vis-a.jpg" width="1272" height="1350" loading="lazy" alt="My wireframe with the full interview structure next to the final version with one question at a time"></button>
+        <figcaption style="padding:0 18px 14px;margin:0">Left: my version (wireframe). Right: the final version after disagreement.</figcaption>
+      </figure>
+    </div>
+
+    <div class="split rev" style="margin-top:72px;align-items:center">
+      <div class="txt">
+        <h3>Progression control</h3>
+        <p><b>Proposed:</b> fully automatic, AI-driven question progression.</p>
+        <p><b>PM's pushback, after consulting engineers:</b></p>
+        <p>1. Technical: the AI can't detect topic drift. Agreed.<br>2. Cognitive load: automation may overwhelm.</p>
+        <p>There were genuine limitations in the AI model being used, and manual control turned out to be a real solution, not just a workaround.</p>
+      </div>
+      <figure class="fig panel" style="padding:0;overflow:hidden;border-radius:18px">
+        <button type="button" data-zoom aria-label="Enlarge image" style="border:0;border-radius:0"><img src="img/p-prog.jpg" width="1272" height="1350" loading="lazy" alt="Previous version and final version of the interview panel with a manual Submit and Next button"></button>
+        <figcaption style="padding:0 18px 14px;margin:0">Left: previous version. Right: final version.</figcaption>
+      </figure>
+    </div>
+
+    <h3 style="margin:96px 0 8px">Two smaller, honest trade-offs</h3>
+
+    <div class="split" style="margin-top:32px;align-items:center">
+      <div class="txt">
+        <h4>Question-heading flexibility</h4>
+        <p>I designed AI-generated question headings as non-editable, to preserve structural order. The PM pushed for inline editing, so interviewers could adapt questions to their context.</p>
+        <p><b>The PM's direction won.</b></p>
+        <p class="callout"><b>In hindsight</b>The right call. Flexibility mattered more than the structural purity I was optimizing for.</p>
+      </div>
+      <figure class="fig panel" style="padding:0;overflow:hidden;border-radius:18px">
+        <button type="button" data-zoom aria-label="Enlarge image" style="border:0;border-radius:0"><img src="img/p-head.jpg" width="1200" height="1350" loading="lazy" alt="Wireframe with non-editable headings above the final version with inline editing"></button>
+        <figcaption style="padding:0 18px 14px;margin:0">Top: my version (wireframe). Bottom: the final version after disagreement.</figcaption>
+      </figure>
+    </div>
+
+    <div class="split rev" style="margin-top:72px;align-items:center">
+      <div class="txt">
+        <h4>Designing within existing architecture</h4>
+        <p>The MVP's architecture had to largely stay intact, because a rebuild would have cost months against a fixed launch. I designed the LinkedIn and Indeed import as a forward-compatible entry point in admin settings, ready to activate later.</p>
+        <p class="callout"><b>Interim workflow</b>Bulk resume upload was prioritized, with backend linking deferred, not abandoned.</p>
+      </div>
+      <figure class="fig panel" style="padding:0;overflow:hidden;border-radius:18px">
+        <button type="button" data-zoom aria-label="Enlarge image" style="border:0;border-radius:0"><img src="img/p-arch.jpg" width="1200" height="1350" loading="lazy" alt="Built-in bulk resume upload above the integrations settings screen planned for v2"></button>
+        <figcaption style="padding:0 18px 14px;margin:0">Top: bulk resume upload, built in. Bottom: linked integration, to be implemented in v2.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="reconsider">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">What I'd reconsider</div>
+      <h2>The gaps I'd close first</h2>
+    </div>
+    <div class="grid g2">
+      <div class="card plain"><span class="k">Gap 1</span><h4>External validation</h4><p>Every validation cycle happened internally. The founder kept the product in stealth pre-launch, so external testing wasn't possible. I mitigated that with competitive research, but this is the first thing I'd prioritize post-launch, especially for the co-pilot screen, which had the least external grounding.</p></div>
+      <div class="card plain"><span class="k">Gap 2</span><h4>Candidate-evaluation editing</h4><p>As a solo designer against a fixed launch date, not every flow got equal depth. This post-interview editing flow is the one I'd revisit first. The underlying capability (human override) is right, but the execution wasn't refined to the same level as the co-pilot screen itself.</p></div>
+      <div class="card plain"><span class="k">Gap 3</span><h4>Showing uncertainty and reasoning</h4><p>The AI states are binary: working or failed. An interviewer can't see when the AI is unsure of a score, or which criteria a match score rests on. Surfacing low confidence and the match logic is the next trust gap I'd close, because an AI that sounds equally sure of every answer teaches people to either trust it blindly or ignore it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="impact">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Impact, projected</div>
+      <h2>No live data yet. Here's how I'd measure it.</h2>
+      <p class="lede">Pre-launch, so nothing here is a claimed result. This is the measurement plan, and why each metric was chosen.</p>
+    </div>
+    <div class="grid g-impact">
+      <div class="card strong"><span class="k">Primary metric</span><div class="metric-big">AI suggestion acceptance and override rate</div><p>A trust metric, not a usage metric. It needs no baseline, and it's the most direct signal of whether the AI interface is earning reliance.</p></div>
+      <div class="card"><span class="k">Secondary, hypothesized</span><h4>Time to create a job posting</h4><p>Expected to drop. AI-prompt or JD import either replaces or aids manual entry.</p></div>
+      <div class="card"><span class="k">Secondary, hypothesized</span><h4>Time to shortlist candidates</h4><p>Expected to drop. It depends on trust in match scores, which the primary metric would reveal.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="reflection">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Reflection</div>
+      <h2 style="max-width:24ch">How do you make an AI-native product that people can actually trust with a high-stakes decision?</h2>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h4>Show the AI's state, not just its output</h4><p>Processing, flagged, scored. Each state was visible, not hidden behind a single "done" moment.</p></div>
+      <div class="card"><h4>Give humans the final say on what's irreversible</h4><p>Override on interview results, and manual control over question pacing, because the AI can't always tell when it's wrong.</p></div>
+      <div class="card"><h4>Anchor judgment to explicit criteria, not opaque scores</h4><p>Compulsory and preferred matching over free-form AI inference is a mitigation, not a solved problem, but a deliberate one. The next step is showing the match logic, not just the score.</p></div>
+      <div class="card"><h4>Design for failure as seriously as success</h4><p>Layered error states and clear recovery paths. Trust breaks the first time a system fails silently.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">HireAide case study by Rohit Bose. Pre-launch, so metrics shown are a measurement plan, not results.</div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Enlarged image">
+  <button type="button" id="lb-x" aria-label="Close">×</button>
+  <img id="lb-img" alt="">
+</div>
+
+<script>
+(function(){
+  var lb=document.getElementById('lb'),im=document.getElementById('lb-img'),last=null;
+  function open(b){var s=b.querySelector('img');im.src=s.currentSrc||s.src;im.alt=s.alt;lb.classList.add('on');last=b;document.getElementById('lb-x').focus();}
+  function close(){lb.classList.remove('on');im.removeAttribute('src');if(last)last.focus();}
+  document.querySelectorAll('[data-zoom]').forEach(function(b){b.addEventListener('click',function(){open(b);});});
+  lb.addEventListener('click',close);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('on'))close();});
+})();
+</script>
+</body>
+</html>

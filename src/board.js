@@ -46,7 +46,7 @@ function tableHTML(d, all) {
 }
 function crawlItems(d, dupe, pick) {
   return `<ul class="bd-cl"${dupe ? ' inert aria-hidden="true"' : ''}>${d.crawl.map((c) => {
-    const text = /projected|est\./i.test(c.text) ? c.text : 'Est. ' + c.text;       // a crawl item never states a result without saying so
+    const text = c.code === 'MEAS' || /projected|est\./i.test(c.text) ? c.text : 'Est. ' + c.text;   // only a MEAS item may state a result without saying so
     return `<li><a href="${esc(c.href || '#')}" data-k="${pick(c)}"${dupe ? ' tabindex="-1"' : ''}><span class="bd-code">${esc(up(c.code || 'PROJ'))}</span><span class="bd-ct">${esc(up(text))}</span></a></li>`;
   }).join('')}</ul>`;
 }

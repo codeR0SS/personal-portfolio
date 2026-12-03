@@ -11,6 +11,8 @@ npm run build     # static site to dist/
 npm run preview   # serve the built dist/
 ```
 
+From the parent folder, `.claude/launch.json` defines `dev` (5173) and `preview` (4173) for preview_start. Deployed on Vercel (`.vercel/`) from git pushes.
+
 No linter or test suite is configured. Verify changes in the browser; the sequence is scroll-driven, so test by dispatching `wheel` events (see "Scroll model").
 
 ## Architecture
@@ -30,5 +32,12 @@ A scroll-driven, single-page portfolio: vanilla JS + Vite + `three`. No framewor
 - `ui.js`: `renderNote`, `renderPostcard`, `renderCases`/`fillCase` (frosted case-study popup, also used for AI experiments with `kind = 'lab'`).
 - `ai.js`: chair + shadow cut-outs, DOM newspaper projected onto the photo with a homography (`QUAD`, `PW/PH`, `BBOX`); flip animation; experiments list.
 - `desk.js`, `remind.js` (canvas sand cover, wipe + grain), `contact.js` (3D booklet), `peel.js` (page-peel via clip-path polygons + mirrored flap).
+- Intro: two concepts share one contract (`mountStill` in `still.js` = framed photo, `mountTvEnter` in `tvEnter.js` = scroll into a CRT). `introStyle` in `content.js` picks one; `?intro=camera|tv` overrides it for comparison.
+- `bottle.js` + `rope.js`: message-in-a-bottle that opens into the About page (procedural cord in the bottle image's pixel space).
+- `office.js`: "Back to work" desk photo (day/night) with a clickable MacBook desktop; hotspots are in the photo's 2000x1125 space. While it is open, scroll input is ignored. It reuses the case-study popup and mounts `board.js` (DOM LED projection board; links fire a bubbling `board:open` event).
+- `sidenav.js`: bottom glass dock, jumps via `goTo` in `main.js`.
+- `audio.js` (beach) and `office-audio.js` are fully procedural Web Audio; there are no audio files.
+- `HERO = false` in `main.js` keeps the old `scene.js` WebGL scene from loading.
+- `public/case-studies/*.html` are standalone case-study pages copied as-is into `dist/`.
 - `content.js` holds all copy and data. Placeholders are marked `[swap]`. `aiNews` is an unverified snapshot of AI headlines: refresh before publishing.
 - Chair/sand assets in `public/` (`ai-chair.webp`, `ai-shadow.webp`, `sand.webp`, `intro.mp4`, `transition.mp4`) were prepared offline; the paper position/shape is tuned to the chair image, so changing the image means updating `QUAD`/`BBOX` in `ai.js`.

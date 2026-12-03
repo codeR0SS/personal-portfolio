@@ -35,15 +35,18 @@ export const content = {
       { n: '01', title: 'Renewal Check', tag: 'UX case study · Self-initiated', year: '2026',
         desc: 'A renewal verdict for PolicyBazaar that can say “stay”, and names the public source behind its answer.',
         href: '/case-studies/renewal-check.html', hue: 'teal' },
-      { n: '02', title: 'BumpRegain', tag: 'Product design · Health', year: '2026',
+      { n: '02', title: 'HireAide', tag: 'Product design · AI hiring', year: '2026',
+        desc: 'An AI-native interview platform where the AI scores, guides and fails gracefully, and the interviewer keeps the final say.',
+        href: '/case-studies/hireaide/index.html', hue: 'sky' },
+      { n: '03', title: 'Lillia', tag: 'Product design · AI healthtech', year: '2026',
+        desc: 'A chat-first AI health companion for people managing diabetes and PCOS, live on Google Play.',
+        href: '/case-studies/lillia/index.html', hue: 'coral' },
+      { n: '04', title: 'BumpRegain', tag: 'Product design · Health', year: '2026',
         desc: '[swap] An app for postpartum recovery, shaped by user research and a lot of listening.',
         href: '#', hue: 'coral' },
-      { n: '03', title: 'Forgotten Architecture of India', tag: '3D explainer · Awareness', year: '2026',
+      { n: '05', title: 'Forgotten Architecture of India', tag: '3D explainer · Awareness', year: '2026',
         desc: '[swap] An interactive anatomy viewer for endangered vernacular buildings, starting with Kath-Kuni.',
         href: '#', hue: 'sand' },
-      { n: '04', title: '[swap] Your next case study', tag: 'Tag · Company', year: '20XX',
-        desc: '[swap] One line on the problem, one on the outcome.',
-        href: '#', hue: 'sky' },
     ],
   },
 
@@ -121,7 +124,15 @@ export const studies = [
     metrics: [['+00%', '[swap] renewal completion'], ['−00%', '[swap] drop-off at price step'], ['0.0×', '[swap] faster to decide']],
     learnings: ['[swap] Explain the number before you show it.', '[swap] Comparison beats persuasion in high-stakes money decisions.'], next: '[swap] Extend the summary to claims and mid-term changes.',
   },
-  { // 02 BumpRegain
+  { // 02 HireAide: the finished case study is its own page (public/case-studies/hireaide), shown in the popup
+    page: '/case-studies/hireaide/index.html',
+    metrics: [],
+  },
+  { // 03 Lillia: the finished case study is its own page (public/case-studies/lillia), shown in the popup
+    page: '/case-studies/lillia/index.html',
+    metrics: [],
+  },
+  { // 04 BumpRegain
     role: 'Product Designer', timeline: '[swap] 10 weeks', team: '[swap] 1 designer · 1 physio advisor · 2 engineers', tools: 'Figma · Dovetail · ProtoPie',
     tldr: '[swap] A recovery companion for the weeks after birth, shaped by mothers and physiotherapists, that turns scattered advice into small, doable daily routines.',
     problem: '[swap] New mothers get a lot of advice and little structure. Recovery information is scattered, generic and easy to feel guilty about.',
@@ -135,7 +146,7 @@ export const studies = [
     metrics: [['00%', '[swap] week-4 retention'], ['0.0 / 5', '[swap] confidence rating'], ['00', '[swap] avg. routines completed']],
     learnings: ['[swap] Tone is a feature.', '[swap] Design for the interrupted day, not the ideal one.'], next: '[swap] Partner programme with clinics and a partner-support mode.',
   },
-  { // 03 Forgotten Architecture of India
+  { // 05 Forgotten Architecture of India
     role: 'Designer & Builder', timeline: '[swap] 6 weeks', team: '[swap] Solo project', tools: 'Three.js · Figma · Blender',
     tldr: '[swap] An interactive 3D anatomy viewer that lets anyone take apart an endangered vernacular building, starting with Kath-Kuni houses, and understand why they stand.',
     problem: '[swap] Vernacular buildings are disappearing, and the knowledge in how they are built is rarely visible to the people who could care about them.',
@@ -352,8 +363,10 @@ export const board = {
         basis: '[swap] Estimated from concept-test ratings, small sample.', href: '#case-bumpregain' },
       { symbol: 'KATH', name: 'Forgotten Architecture of India', metric: 'awareness reach', projected: '+00 to 00%', direction: 'up', confidence: 'low',
         basis: '[swap] Estimated from similar awareness projects.', href: '#case-forgotten-architecture' },
-      { symbol: 'NXT1', name: '[swap] Your next case study', metric: '[swap] metric', projected: '+00 to 00%', direction: 'up', confidence: 'low',
-        basis: '[swap] Say how you estimated this.', href: '#case-next' },
+      { symbol: 'HIRE', name: 'HireAide', metric: 'AI accept / override rate', projected: 'PRE-LAUNCH', direction: 'up', confidence: 'low', tag: 'PLAN',
+        basis: 'Pre-launch, so no data yet. The primary metric is how often interviewers accept or override the AI, a trust signal that needs no baseline.', href: '#case-hireaide' },
+      { symbol: 'LILA', name: 'Lillia', metric: 'Google Play downloads', projected: '10K+', direction: 'up', confidence: 'high', measured: true,
+        basis: 'Live on Google Play: 10,000+ downloads and a 4.6 / 5 rating from 180 reviews. Behaviour change is not measured yet.', href: '#case-lillia' },
     ] },
     { label: 'Research signals', rows: [
       { symbol: 'ASK1', name: 'Renewal Check', metric: 'asked for one answer', projected: '3 OF 6', direction: 'up', confidence: 'low', measured: true,
@@ -370,7 +383,8 @@ export const board = {
     { code: 'TBD', text: 'Est. impact for Renewal Check: none yet. Not user-tested; the 14-day switch rate is the metric to watch', href: '#case-renewal-check' },
     { code: 'EST', text: 'Est. gentler week-4 retention for BumpRegain, based on diary-study feedback', href: '#case-bumpregain' },
     { code: 'PROJ', text: 'Projected longer time in the Kath-Kuni viewer, from comparable 3D explainers', href: '#case-forgotten-architecture' },
-    { code: 'EST', text: '[swap] Est. result for your next case study', href: '#case-next' },
+    { code: 'MEAS', text: 'Lillia: 10,000+ downloads and a 4.6 / 5 rating on Google Play; behaviour change still to measure', href: '#case-lillia' },
+    { code: 'PLAN', text: 'Est. impact for HireAide: none yet. Pre-launch; AI accept and override rate is the metric to watch', href: '#case-hireaide' },
     { code: 'PROJ', text: 'Projected impact only: every figure here is an estimate until it carries the MEAS tag', href: '#case-renewal-check' },
   ],
 };

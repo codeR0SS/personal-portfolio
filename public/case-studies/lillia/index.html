@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lillia AI Health Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a long scroll case study. Narrow text column on the left, wide annotated screens below it, module banners with a laptop render on the right. Light only, tied to the deck's blue. */
+:root{
+  --bg:#ffffff;
+  --ink:#0d1526;
+  --muted:#586279;
+  --line:#e2e8f3;
+  --blue:#2563eb;
+  --tint:#eef4ff;
+  --before:#fff3d6;
+  --before-ink:#7a5200;
+  --after:#e3f6ea;
+  --after-ink:#176138;
+  --f-display:"Geist","Helvetica Neue",Arial,sans-serif;
+  --f-serif:"Instrument Serif",Georgia,serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --wrap:1120px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-display);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--blue)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.12;margin:0;letter-spacing:-.02em}
+p{margin:0}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:500;margin-bottom:14px}
+.lede{font-size:19px;color:var(--muted);max-width:64ch}
+section{padding:88px 0 0}
+h2{font-size:clamp(30px,4.4vw,46px);font-weight:600;max-width:20ch}
+h3{font-size:clamp(22px,2.6vw,28px);font-weight:600}
+h4{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.sec-head{display:grid;gap:18px;margin-bottom:40px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:24px;height:56px}
+.nav strong{font-weight:600;white-space:nowrap;font-size:15px}
+.nav ul{min-width:0;display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a{display:block;padding:6px 12px;border-radius:999px;font-size:14px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.nav a:hover,.nav a:focus-visible{background:var(--tint);color:var(--blue)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* hero */
+.hero{padding:72px 0 0;background:linear-gradient(180deg,#dbe9ff 0%,#eef4ff 55%,#fff 100%)}
+.hero h1{font-size:clamp(38px,6.6vw,76px);font-weight:600;max-width:15ch;letter-spacing:-.035em;line-height:1.02}
+.hero h1 em{font-family:var(--f-serif);font-weight:400;font-style:italic;letter-spacing:-.02em}
+.hero .sub{font-size:clamp(18px,2.2vw,22px);color:#34405a;margin-top:22px;max-width:46ch}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:6px;padding:5px 10px;margin-bottom:22px}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:44px;border-top:1px solid rgba(13,21,38,.14)}
+.meta div{padding:16px 20px 0 0}
+.meta dt{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:6px 0 0;font-size:15px;font-weight:500}
+.hero-img{margin-top:48px}
+.hero-img img{margin:0 auto;border-radius:16px 16px 0 0}
+
+/* figures */
+.fig{margin:0}
+.fig button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:zoom-in;overflow:hidden}
+.fig button:hover{border-color:#b9c9ee}
+.fig img{width:100%}
+.fig figcaption{font-size:14px;color:var(--muted);margin-top:10px;max-width:70ch}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 9px;margin-bottom:10px}
+.tag.before{background:var(--before);color:var(--before-ink)}
+.tag.after{background:var(--after);color:var(--after-ink)}
+.stack{display:grid;gap:36px;margin-top:40px}
+
+/* cards */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g-impact{grid-template-columns:1.4fr 1fr 1fr}
+.card{background:var(--tint);border-radius:16px;padding:24px}
+.card .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);margin-bottom:34px;display:block}
+.card h4{margin-bottom:8px}
+.card p{font-size:15.5px;color:#3c4760}
+.card.plain{background:#fff;border:1px solid var(--line)}
+.card.plain .k{margin-bottom:14px}
+.card.strong{background:var(--blue);color:#fff}
+.card.strong .k,.card.strong p{color:#e4ecff}
+.card.strong h4{font-size:22px}
+.quiet{color:var(--muted)}
+
+/* module banner */
+.module{margin-top:96px;padding-top:0}
+.banner{display:grid;grid-template-columns:5fr 7fr;align-items:stretch;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#b4d3fb,#fff1d8)}
+.banner .t{padding:48px 40px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.banner h2{font-size:clamp(32px,4.2vw,50px);max-width:12ch}
+.banner .eyebrow{margin:0}
+.banner img{width:100%;height:100%;object-fit:cover;object-position:left center}
+
+/* two-col text */
+.split{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start}
+.split.rev{grid-template-columns:7fr 5fr}
+.split .txt{display:grid;gap:18px}
+.split .txt p{color:#2e3850}
+.callout{border-left:3px solid var(--blue);padding:4px 0 4px 18px;color:var(--ink)}
+.callout.warn{border-color:#d9822b}
+.callout b{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);margin-bottom:4px;font-weight:500}
+.callout.warn b{color:#a85a10}
+.panel{background:var(--tint);border-radius:18px;padding:24px;display:grid;gap:18px}
+.panel img{border-radius:12px}
+
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:12px 20px;font-weight:500;font-size:15px;margin-top:6px}
+.btn:hover{background:var(--blue)}
+.deep{margin-top:72px}
+.deep>.eyebrow{margin-bottom:10px}
+.deep h3{margin-bottom:12px}
+.deep .intro{max-width:64ch;color:var(--muted);margin-bottom:32px}
+
+/* funnel */
+.funnel{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s}
+.funnel div{position:relative;background:var(--blue);color:#fff;padding:26px 22px 28px;font-weight:600;font-size:19px;min-height:128px;display:flex;align-items:flex-end}
+.funnel div:nth-child(1){border-radius:16px 0 0 16px}
+.funnel div:nth-child(4){border-radius:0 16px 16px 0}
+.funnel div:nth-child(2){background:#3b79ee}
+.funnel div:nth-child(3){background:#a9c6f7;color:var(--ink)}
+.funnel div:nth-child(4){background:var(--blue)}
+.funnel div::before{counter-increment:s;content:counter(s);position:absolute;top:18px;left:22px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-family:var(--f-mono);font-size:13px}
+.funnel div:nth-child(3)::before{background:rgba(13,21,38,.12)}
+.funnel-note{font-size:14px;color:var(--muted);margin-top:14px;text-align:center}
+
+.audit{display:grid;gap:0;border-top:1px solid var(--line)}
+.audit div{padding:18px 0;border-bottom:1px solid var(--line)}
+.audit h4{margin-bottom:4px}
+.audit p{font-size:15.5px;color:var(--muted)}
+
+.insight h4{color:var(--blue);margin-bottom:10px;font-size:16px}
+.insight ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15.5px;color:#34405a}
+
+.metric-big{font-size:clamp(24px,3vw,32px);font-weight:600;line-height:1.15;margin-bottom:12px;letter-spacing:-.02em}
+
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(10,16,30,.88);display:none;align-items:center;justify-content:center;z-index:50;padding:24px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff}
+.lb button{position:absolute;top:14px;right:16px;background:#fff;border:0;border-radius:999px;width:40px;height:40px;font-size:20px;cursor:pointer}
+
+footer{margin-top:120px;border-top:1px solid var(--line);padding:32px 0 56px;color:var(--muted);font-size:14px}
+
+@media (max-width:900px){
+  .meta{grid-template-columns:repeat(2,1fr);row-gap:8px}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3,.g-impact{grid-template-columns:1fr}
+  .split,.split.rev{grid-template-columns:1fr;gap:28px}
+  .banner{grid-template-columns:1fr}
+  .banner .t{padding:32px 24px}
+  .banner img{height:260px;object-position:left top}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  section{padding-top:64px}
+  .g2,.g4{grid-template-columns:1fr}
+  .funnel{grid-template-columns:1fr 1fr}
+  .funnel div:nth-child(n){border-radius:0}
+  .funnel div:nth-child(1){border-radius:16px 0 0 0}
+  .funnel div:nth-child(2){border-radius:0 16px 0 0}
+  .funnel div:nth-child(3){border-radius:0 0 0 16px}
+  .funnel div:nth-child(4){border-radius:0 0 16px 0}
+  .nav strong{display:none}
+  .nav ul{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.pill.live{text-decoration:none;background:var(--ink);color:#fff}
+.pill.live:hover{background:var(--blue)}
+.flow7{display:grid;grid-template-columns:repeat(7,1fr);gap:0;counter-reset:f}
+.flow7 div{position:relative;background:var(--blue);color:#fff;padding:52px 14px 18px;font-weight:600;font-size:16px;min-height:120px;display:flex;align-items:flex-end;line-height:1.2}
+.flow7 div:first-child{border-radius:16px 0 0 16px}
+.flow7 div:last-child{border-radius:0 16px 16px 0}
+.flow7 div:nth-child(even){background:#3b79ee}
+.flow7 div.soft{background:#cfe0fb;color:var(--ink)}
+.flow7 div::before{counter-increment:f;content:counter(f);position:absolute;top:14px;left:14px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-family:var(--f-mono);font-size:12px}
+.flow7 div.soft::before{background:rgba(13,21,38,.12)}
+.stat{font-size:clamp(34px,5vw,52px);font-weight:600;letter-spacing:-.03em;line-height:1.05;margin-bottom:10px}
+.card.strong p{font-size:16px}
+.plainlist{margin:0;padding-left:20px;display:grid;gap:10px;color:#2e3850}
+footer a{color:var(--muted)}
+@media (max-width:900px){.flow7{grid-template-columns:repeat(4,1fr)}.flow7 div:nth-child(n){border-radius:0}.flow7 div:nth-child(1){border-radius:16px 0 0 0}.flow7 div:nth-child(4){border-radius:0 16px 0 0}.flow7 div:nth-child(5){border-radius:0 0 0 16px}.flow7 div:nth-child(7){border-radius:0 0 16px 0}}
+@media (max-width:600px){.flow7{grid-template-columns:repeat(2,1fr)}.flow7 div:nth-child(n){border-radius:0}.flow7 div:nth-child(1){border-radius:16px 0 0 0}.flow7 div:nth-child(2){border-radius:0 16px 0 0}.flow7 div:nth-child(7){border-radius:0 0 16px 16px;grid-column:1/-1}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <strong>Lillia case study</strong>
+    <ul>
+      <li><a href="#context">Context</a></li>
+      <li><a href="#discovery">Discovery</a></li>
+      <li><a href="#decisions">Decisions</a></li>
+      <li><a href="#onboarding">Onboarding</a></li>
+      <li><a href="#glucose">Glucose</a></li>
+      <li><a href="#food">Food</a></li>
+      <li><a href="#impact">Impact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="pill live" href="https://play.google.com/store/apps/details?id=com.smitfit&amp;hl=en" target="_blank" rel="noopener">It's live on Google Play <span aria-hidden="true">↗</span></a>
+    <h1>From early drop-offs to <em>a guided AI companion</em></h1>
+    <p class="sub">Designing Lillia's AI health companion, described by users as “simple,” “private,” and “welcoming.”</p>
+    <dl class="meta">
+      <div><dt>Role</dt><dd>Product designer</dd></div>
+      <div><dt>Team</dt><dd>2 frontend engineers, 1 PM, a medical advisor</dd></div>
+      <div><dt>Product</dt><dd>AI-assisted preventive healthcare platform</dd></div>
+      <div><dt>Markets</dt><dd>Hospital partners across Asia and MENA</dd></div>
+    </dl>
+    <div class="hero-img">
+      <img src="img/hero.jpg" width="1728" height="823" alt="Three Lillia app screens: an AI chat home with suggested prompts, and a daily summary with tracker and highlights">
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="context">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Context</div>
+      <h2>Lillia, a legacy product looking for transformation</h2>
+      <p class="lede">An AI-powered healthtech platform for chronic metabolic conditions (diabetes, PCOS, prediabetes), partnering with hospitals across Asia and MENA. Lillia is the AI-first rebrand of Smit.fit, the earlier app this work started from. I worked as the product designer, closely with a PM, with engineers on feasibility, and with a medical advisor.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card"><span class="k">Operational constraint</span><h4>Clinical stakes</h4><p>Medical accuracy required clinical sign-off, not creative freedom alone.</p></div>
+      <div class="card"><span class="k">User constraint</span><h4>Mixed-literacy users</h4><p>Target users span 40 to 60 with mixed tech comfort. The product was going AI-first, so the AI had to stay easy to follow for the least confident user.</p></div>
+      <div class="card"><span class="k">Technical constraint</span><h4>Third-party data dependency</h4><p>AI outputs depended on the user's last synced CGM or smartwatch reading. When the device was unavailable, there was no fresh data to reason from.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="who">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Who and why</div>
+      <h2>Who we're designing for</h2>
+      <p class="lede">Adults aged 40 to 60 managing chronic metabolic conditions (diabetes, PCOS, prediabetes) across hospital-partnered markets in Asia and MENA.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card plain"><span class="k">Need pattern</span><h4>Automation-seekers</h4><p>Busy, tech-comfortable professionals who want efficiency and culturally relevant guidance.</p></div>
+      <div class="card plain"><span class="k">Need pattern</span><h4>Safety-seekers</h4><p>Isolated, lower tech-literacy users who prioritize safety and human connection over optimization.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px"><span class="k" style="margin-bottom:14px">Why it matters</span><p style="font-size:17px;max-width:72ch">For this group, small daily habits are the difference between staying ahead of a chronic condition and falling behind: logging a meal, checking a reading, staying in touch with care. The previous version asked too much, in too complex a way, of exactly the users who could least afford that friction.</p></div>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="split rev" style="align-items:center">
+      <div class="txt" style="gap:28px">
+        <div>
+          <div class="eyebrow">Problem background</div>
+          <h2 style="max-width:14ch">The prior version's documented problems</h2>
+        </div>
+        <div>
+          <h4 style="margin-bottom:10px">User problems</h4>
+          <div class="audit">
+            <div style="padding:12px 0"><p style="color:var(--ink)">High early drop-off in the first few days</p></div>
+            <div style="padding:12px 0"><p style="color:var(--ink)">Heavy manual tracking burden on users</p></div>
+            <div style="padding:12px 0"><p style="color:var(--ink)">No continuous, 24×7 health support</p></div>
+          </div>
+        </div>
+        <div>
+          <h4 style="margin-bottom:10px">Business problems</h4>
+          <div class="audit">
+            <div style="padding:12px 0"><p style="color:var(--ink)">Low engagement and incomplete adherence to health plans</p></div>
+            <div style="padding:12px 0"><p style="color:var(--ink)">Frequent plan-completion and renewal failure</p></div>
+          </div>
+        </div>
+      </div>
+      <figure class="fig">
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/orig.jpg" width="1152" height="1350" loading="lazy" alt="The original Smit.fit homepage with many competing cards, and the original food logging page"></button>
+        <figcaption>The original homepage and food logging page.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="discovery">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Discovery</div>
+      <h2>Diligence before designing</h2>
+      <p class="lede">This diagnostic phase, not just user interviews, built the confidence to propose a structural change instead of a visual refresh.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card"><span class="k">Step 1</span><h4>Heuristic evaluation</h4><p>Audited Smit.fit against usability heuristics. It surfaced navigational friction, accessibility gaps and inconsistent patterns.</p></div>
+      <div class="card"><span class="k">Step 2</span><h4>Clinical interviews</h4><p>Direct interviews with a GP uncovered clinical needs: hypoglycemia detection, insulin timing and medication titration.</p></div>
+      <div class="card"><span class="k">Step 3</span><h4>Assumption tested</h4><p>We expected users to trust an AI meal read at face value. Research showed the opposite: users wanted the reasoning shown first.</p></div>
+    </div>
+
+    <h3 style="margin:64px 0 8px">Major heuristic evaluation insights</h3>
+    <p class="quiet" style="margin-bottom:28px">I ran the heuristic analysis across all the core screens to find the existing but obvious issues. <a href="https://www.figma.com/design/HelYXDFato1o6PM2apCPcX/Lillia-Research-Docs?node-id=0-1&amp;t=EtohUrzTgpAk5Ox6-1" target="_blank" rel="noopener">Read the full document ↗</a></p>
+    <div class="grid g2" style="gap:36px 56px">
+      <div class="insight"><h4>Onboarding</h4><ul><li>No step count on the progress bar, so the length of the journey was unclear.</li><li>Cognitive overload from too many, too detailed options on one screen.</li></ul></div>
+      <div class="insight"><h4>App homepage</h4><ul><li>Too many competing cards with no clear visual priority.</li><li>Empty-state cards lacked a clear call to action, wasting space.</li></ul></div>
+      <div class="insight"><h4>Meal logging</h4><ul><li>Unclear whether logging was AI-detected or manual, which confused the mental model.</li><li>No confirmation or correction step before submitting a meal entry.</li></ul></div>
+      <div class="insight"><h4>Blood glucose input log</h4><ul><li>Reading entry didn't specify context (fasting or post-meal), so the data was ambiguous.</li><li>No validation feedback when entered values were unusually high or low.</li></ul></div>
+    </div>
+    <p class="callout" style="margin-top:40px;max-width:72ch"><b>The pattern</b>Across onboarding, home, logging and monitoring, the same thing repeated: too much asked of the user upfront, too little guidance or confirmation in return. That was the structural case for a guided, AI-first experience.</p>
+  </div>
+</section>
+
+<section id="research">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Research</div>
+      <h2>Research highlights</h2>
+      <p class="lede">The company already held behavioral data on its core users. I synthesized it into one representative persona per group, then validated and deepened each through a targeted interview with one real person from that group.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card plain"><span class="k">Automation-seekers</span><h4>Layla and Ahmed</h4><p>Busy, tech-comfortable professionals seeking automation and culturally relevant guidance.</p><p class="callout" style="margin-top:16px"><b>Design response</b>AI-driven automation, meal analysis, glucose-linked insights.</p></div>
+      <div class="card plain"><span class="k">Safety-seekers</span><h4>Latifa</h4><p>Isolated, lower tech-literacy, prioritizing safety and human connection over optimization.</p><p class="callout" style="margin-top:16px"><b>Design response</b>Elderly-UX accessibility, and human escalation through a nutritionist flow.</p></div>
+    </div>
+    <p class="callout" style="margin-top:32px;max-width:72ch"><b>Verdict</b>The company's documented problems weren't just support-queue anecdotes. One interview per group backed up the same patterns. A small sample, but enough to show the redesign was aimed at the right problem.</p>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">User flow</div>
+      <h2>One guided path after onboarding</h2>
+    </div>
+    <div class="grid g2" style="gap:28px 56px;margin-bottom:36px">
+      <div><span class="tag before">Before: no clear direction post-onboarding</span><p class="quiet">Users landed on a cluttered, crowded homepage with competing elements and no priority, which the heuristic evaluation confirmed. There was no clear first action, which contributed to early drop-off.</p></div>
+      <div><span class="tag after">After: one guided path</span><p class="quiet">A single streamlined flow where the AI, not the user, carries the burden of figuring out what to do next.</p></div>
+    </div>
+    <div class="flow7" role="list">
+      <div role="listitem">Onboarding</div>
+      <div role="listitem">AI chat</div>
+      <div role="listitem">CGM pairing</div>
+      <div role="listitem">Glucose reading</div>
+      <div role="listitem">Meal logging</div>
+      <div role="listitem">Meal suggestions</div>
+      <div role="listitem" class="soft">Nutritionist (AI-prompted)</div>
+    </div>
+    <p class="funnel-note">Deep-dive flows are highlighted. The others are not covered, for low design weight.</p>
+  </div>
+</section>
+
+<section id="system">
+  <div class="wrap">
+    <div class="split rev" style="align-items:center">
+      <div class="txt">
+        <div class="eyebrow" style="margin:0">Design system</div>
+        <h2 style="max-width:14ch">Building a system, not just screens</h2>
+        <p>A component library built from scratch in Figma, with variants and usage guidelines, though not fully tokenized.</p>
+        <p>Widgets, notification cards and add-on report blocks needed to work consistently across a growing number of health modules.</p>
+        <p>Built so new modules and services could be added without reinventing UI patterns each time.</p>
+        <p>Accessibility (contrast, touch target sizing) baked into the components directly, not retrofitted per screen.</p>
+      </div>
+      <figure class="fig">
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/dsys.jpg" width="1152" height="1350" loading="lazy" alt="Figma board of the updated component library with backgrounds, widgets, input fields and spacing rules"></button>
+        <figcaption>The updated component library in Figma.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="decisions">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Key decision, the showstopper</div>
+      <h2>The design tension</h2>
+    </div>
+    <div class="split" style="align-items:center">
+      <div class="txt" style="gap:26px">
+        <div><h4 style="color:var(--blue)">My suggestion</h4><p style="margin-top:6px">The prior dashboard-first version had a chat feature that was almost entirely underused. Our core users needed a simple, linear journey, and chat matched how they already think about asking for help.</p></div>
+        <div><h4 style="color:#a85a10">The pushback</h4><p style="margin-top:6px">The PM raised a real concern: chat-first risked reading as “just another ChatGPT,” not a differentiated health product.</p></div>
+        <div><h4 style="color:var(--after-ink)">Resolution</h4><p style="margin-top:6px">We kept chat-first, but made it more than a Q&amp;A bot. The chat could pull up live widgets on demand, such as a glucose reading or last night's sleep, directly in response to a prompt. It acts as a personal assistant, not just conversational advice.</p></div>
+      </div>
+      <figure class="fig">
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/tension.jpg" width="1272" height="1350" loading="lazy" alt="The old dashboard-first home next to the new chat-first home with suggested prompts"></button>
+        <figcaption>Left: the chat feature was underused and mostly for doctor-patient chats. Right: the whole chat became the entry point, with an AI agent guiding the user to the first necessary action.</figcaption>
+      </figure>
+    </div>
+
+    <div class="deep">
+      <div class="split rev" style="align-items:center">
+        <div class="txt" style="gap:22px">
+          <h3>What's not yet solved: the dashboard gap</h3>
+          <div><h4>Problem discovery</h4><p style="margin-top:6px">Chat-first solved the "where do I start" problem but created a new one. Nothing currently nudges users from chat into the dashboard once they're established.</p></div>
+          <div><h4>What I'd propose now</h4><p style="margin-top:6px">After a user completes their first meaningful task, for example their first meal log, the AI could point them to the dashboard: "Want to see all this in one place next time?" That introduces the dashboard once there's enough context and trust in the chat, instead of hiding it indefinitely or forcing it upfront.</p></div>
+        </div>
+        <figure class="fig">
+          <button type="button" data-zoom aria-label="Enlarge image"><img src="img/gap.jpg" width="1272" height="1350" loading="lazy" alt="Chat with an AI message suggesting the dashboard, next to the dashboard with widget highlights"></button>
+          <figcaption>Left: a suggestive AI message after the first action. Right: all widgets and highlights in one screen, without fetching them through the AI chat.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 01 -->
+<section id="onboarding" class="module">
+  <div class="wrap">
+    <div class="banner">
+      <div class="t"><div class="eyebrow">Module 01</div><h2>First-time user onboarding</h2></div>
+      <img src="img/m1.jpg" width="1200" height="1350" loading="lazy" alt="Two Lillia onboarding screens: Get started with phone login, and a personalized lifestyle plan">
+    </div>
+    <div class="deep" style="margin-top:56px">
+      <h3>New onboarding flow</h3>
+      <p class="intro">A calm, trust-building entry flow: language selection, secure login, then personalization. Designed specifically for an older, less tech-familiar audience without feeling condescending.</p>
+      <figure class="fig">
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/onboard.jpg" width="1800" height="611" loading="lazy" alt="Six onboarding screens from welcome and language selection to health focus and daily time commitment"></button>
+      </figure>
+      <div class="grid g3" style="margin-top:24px">
+        <div><h4>Data on local servers</h4><p class="quiet" style="margin-top:6px;font-size:15.5px">An option for users to store their data on their local country's servers, adhering to data safety laws.</p></div>
+        <div><h4>Clear goal naming</h4><p class="quiet" style="margin-top:6px;font-size:15.5px">Goals named properly for health training programs, based on the user's plan requirements and their commitment to a desired time duration.</p></div>
+        <div><h4>Education through graphics</h4><p class="quiet" style="margin-top:6px;font-size:15.5px">Onboarding graphics and text that educate users on the AI-based offerings in the app.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 02 -->
+<section id="glucose" class="module">
+  <div class="wrap">
+    <div class="banner">
+      <div class="t"><div class="eyebrow">Module 02</div><h2>AI-assisted user direction and blood glucose monitoring</h2></div>
+      <img src="img/m2.jpg" width="1200" height="1350" loading="lazy" alt="Two chat screens guiding the user to connect a CGM and showing a high glucose reading">
+    </div>
+    <div class="deep" style="margin-top:56px">
+      <h3>One clear step at a time</h3>
+      <p class="intro">From pairing a CGM to interpreting a reading, the AI leads the user one clear step at a time, surfacing what it knows and what it's still waiting on.</p>
+      <figure class="fig">
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/cgm-flow.jpg" width="1797" height="800" loading="lazy" alt="Flow from the AI chat asking to connect a CGM, through device pairing, to a contextual follow-up after a high reading"></button>
+        <figcaption>The CGM reading is interpreted proactively: flagged, trended, and followed up with a contextual question, not just displayed.</figcaption>
+      </figure>
+    </div>
+
+    <div class="deep">
+      <h3>CGM widgets for different states</h3>
+      <p class="intro">Each glucose state has a chat and dashboard widget, and a smaller highlights widget.</p>
+      <div class="split rev" style="align-items:center">
+        <div class="txt" style="gap:26px">
+          <div><h4>Normal glucose level</h4><p style="margin-top:6px">Shown in blue with a “Steady” indication, based on the CGM device's reading.</p></div>
+          <div><h4>Low glucose level</h4><p style="margin-top:6px">Shown in a red gradient with a “Low” indication, and a visual nudge showing the exact drop in mg/dl as measured.</p></div>
+          <div><h4>High glucose level</h4><p style="margin-top:6px">Shown in a red gradient with a “High” indication, and a visual nudge showing the exact rise in mg/dl as measured.</p></div>
+        </div>
+        <figure class="fig">
+          <button type="button" data-zoom aria-label="Enlarge image"><img src="img/widgets.jpg" width="1015" height="927" loading="lazy" alt="Blood glucose widgets for steady at 110, low at 57 and high at 210, in chat and highlights sizes"></button>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 03 -->
+<section id="food" class="module">
+  <div class="wrap">
+    <div class="banner">
+      <div class="t"><div class="eyebrow">Module 03</div><h2>Food intake analysis</h2></div>
+      <img src="img/m3.jpg" width="1200" height="1350" loading="lazy" alt="Two chat screens showing a high glucose reading, a meal photo and an AI meal score with healthier alternatives">
+    </div>
+    <div class="deep" style="margin-top:56px">
+      <h3>A meal score from a photo</h3>
+      <p class="intro">The AI recognises the dish in a photo and scores it from a food database, with a protein, carb and fat breakdown tied to glucose readings. It suggests healthier options in context, not just a raw score.</p>
+      <figure class="fig">
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/food.jpg" width="1784" height="790" loading="lazy" alt="Five screens: uploading a meal photo, the meal score, healthier alternatives, and a human-in-the-loop confirmation"></button>
+      </figure>
+      <div class="grid g3" style="margin-top:24px">
+        <div><h4>Upload after a reading</h4><p class="quiet" style="margin-top:6px;font-size:15.5px">After a blood glucose reading, the user uploads their last meal to get an appropriate meal score, based on glycemic index.</p></div>
+        <div><h4>Score and alternatives</h4><p class="quiet" style="margin-top:6px;font-size:15.5px">The AI identifies the dish, gives a meal score from its database entry and generates a list of healthier alternatives.</p></div>
+        <div><h4>Human in the loop</h4><p class="quiet" style="margin-top:6px;font-size:15.5px">A feature for the user to validate a change to their meal plan, or to consult further.</p></div>
+      </div>
+    </div>
+
+    <div class="deep">
+      <h3>Failure states</h3>
+      <p class="intro">Only the network and upload failure was built and shipped. The rest are proposed extensions of the same principle: never let the AI guess silently.</p>
+      <figure class="fig">
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/fail.jpg" width="1731" height="801" loading="lazy" alt="Four failure states: network or upload failure, no food or unsupported image, very low light, and an over-zoomed food photo"></button>
+        <figcaption>Network or upload failure (shipped), no food or unsupported image, very low light or poor quality, and an over-zoomed food photo (proposed).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="ai-first">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">AI-first design approach</div>
+      <h2>Designing for healthcare AI, not just with AI</h2>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h4>Score transparency</h4><p>Meal scores came from a pre-built food database with generic macro and glycemic assumptions per dish, which is not a true visual analysis of the plate. We surfaced the reasoning (for example, glycemic index) instead of presenting the score as fact.</p></div>
+      <div class="card"><h4>Clarify before scoring</h4><p>Not explored at the time, and something I'd propose now: a quick clarifying question, such as homemade or store-bought and a rough portion, before scoring, instead of defaulting to a generic entry.</p></div>
+      <div class="card"><h4>Device-aware nudging</h4><p>AI outputs depended entirely on the user's last synced CGM or smartwatch reading. With nothing real to reason from when no device was paired, the AI proactively nudged users to connect one first, instead of showing stale or guessed data.</p></div>
+      <div class="card"><h4>Human escalation boundary</h4><p>Nutritionist escalation or consultation right after major alterations was a deliberate trust boundary. The AI handles routine interpretation, and a human handles ambiguous or high-stakes calls.</p></div>
+    </div>
+    <p class="callout" style="margin-top:32px;max-width:72ch"><b>The throughline</b>Never let the interface overstate what the AI actually knows.</p>
+  </div>
+</section>
+
+<section id="migration">
+  <div class="wrap">
+    <div class="split" style="align-items:center">
+      <div class="txt">
+        <div class="eyebrow" style="margin:0">Migration strategy</div>
+        <h2 style="max-width:14ch">The strategic shift to Lillia</h2>
+        <p>Lillia was a strategic rebrand of Smit.fit, not a forced cutover.</p>
+        <ul class="plainlist">
+          <li>New users were onboarded directly into the full Lillia, AI-first experience.</li>
+          <li>Existing Smit.fit users were gradually nudged to migrate, instead of being switched overnight.</li>
+          <li>The priority was to preserve continuity of care for people already mid-treatment, while moving the whole user base toward the improved, AI-augmented product over time.</li>
+        </ul>
+        <p class="callout"><b>A design problem of its own</b>How do you invite someone into a meaningfully different experience without disrupting care they're already relying on?</p>
+      </div>
+      <figure class="fig">
+        <button type="button" data-zoom aria-label="Enlarge image"><img src="img/migrate.jpg" width="1052" height="1118" loading="lazy" alt="A launch popup saying Smit.fit is now Lillia, and an update banner on the old home screen"></button>
+        <figcaption>Left: the launch popup after the update rolls out, on a user's first visit of the day. Right: the update banner nudging existing users to switch to the new build.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="impact">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Impact</div>
+      <h2>Early signals, and what I'd track next</h2>
+      <p class="lede">Behavior change is projected, not yet observed. Healthtech behavior change typically takes 3 to 6+ months to show reliably. The next signals I'd track are 90-day retention, adherence to medication and meal logging, and the self-reported glucose-control trend.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card strong"><div class="stat">10,000+</div><p>Downloads</p></div>
+      <div class="card strong"><div class="stat">4.6 / 5</div><p>Rating, 180 reviews</p></div>
+      <div class="card strong"><div class="stat">$1.7M</div><p>QRDI Council grant</p></div>
+    </div>
+    <p class="callout" style="margin-top:32px;max-width:72ch"><b>Verdict</b>In post-launch interviews run by Lillia, users described the experience as “simple,” “private” and “welcoming.” Downloads also reflect the reach of the hospital partnerships across Asia and MENA, and the grant funds the company, so these numbers show traction, not the design's effect on its own.</p>
+  </div>
+</section>
+
+<section id="reconsider">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Early reflection</div>
+      <h2>What I'd reconsider</h2>
+    </div>
+    <div class="grid g2">
+      <div class="card plain"><span class="k">Gap</span><h4>Proxy validation</h4><p>Clinical understanding came mostly through the GP, not direct patient contact. Mid- and high-fidelity validation happened with the PM and stakeholders, not end users directly.</p></div>
+      <div class="card plain"><span class="k">Root cause</span><h4>Time pressure across many modules</h4><p>Both gaps, clinical input through the GP and validation through stakeholders, trace back to it. It pushed us toward faster, proxy validation over direct user contact.</p></div>
+    </div>
+    <p class="callout" style="margin-top:32px;max-width:72ch"><b>What I'd do differently</b>Fight for a scaled-down version of direct user contact, even 2 to 3 lightweight patient conversations or guerrilla tests, instead of treating full validation as all-or-nothing.</p>
+  </div>
+</section>
+
+<section id="reflection">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Closing notes</div>
+      <h2>Reflection</h2>
+    </div>
+    <div class="grid g3">
+      <div class="card"><p style="font-size:17px;color:var(--ink)">Would push earlier for design-specific instrumentation, not just business-wide metrics.</p></div>
+      <div class="card"><p style="font-size:17px;color:var(--ink)">Would advocate for direct patient research alongside clinical-expert research.</p></div>
+      <div class="card"><p style="font-size:17px;color:var(--ink)">The heuristic and clinical research pairing was valuable. I'd do it even earlier and more deliberately next time.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Lillia case study by Rohit Bose. Behavior-change impact is projected, not yet observed. · rohbot4@gmail.com · <a href="https://linkedin.com/in/rohit-bose221" target="_blank" rel="noopener">linkedin.com/in/rohit-bose221</a></div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Enlarged image">
+  <button type="button" id="lb-x" aria-label="Close">×</button>
+  <img id="lb-img" alt="">
+</div>
+
+<script>
+(function(){
+  var lb=document.getElementById('lb'),im=document.getElementById('lb-img'),last=null;
+  function open(b){var s=b.querySelector('img');im.src=s.currentSrc||s.src;im.alt=s.alt;lb.classList.add('on');last=b;document.getElementById('lb-x').focus();}
+  function close(){lb.classList.remove('on');im.removeAttribute('src');if(last)last.focus();}
+  document.querySelectorAll('[data-zoom]').forEach(function(b){b.addEventListener('click',function(){open(b);});});
+  lb.addEventListener('click',close);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('on'))close();});
+})();
+</script>
+</body>
+</html>
