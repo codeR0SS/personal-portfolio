@@ -24,6 +24,16 @@
   width:calc(var(--ww,100%) + 6px)!important;height:calc(var(--wh,100%) + 6px)!important;
   transform-origin:50% 50%;transform:translate(calc(var(--tx,0px) * var(--p)),calc(var(--ty,0px) * var(--p))) scale(calc(1 + var(--ds,.5) * var(--p)))!important}
 
+/* train, desktop only: mouse parallax (--lx / --ly from windowEnter.js, dying away as you scroll through the window).
+   The carriage and its glass move against the mouse, the type half as far, the beach the other way. The 3.5% enlargement,
+   about the window's centre, keeps the photo's edges off screen. `translate` / `scale` add to each element's transform */
+@media (min-width:900px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .winx-train .winx-frame,.winx-train .tvx-scr{scale:1.035;will-change:transform;
+    translate:calc(var(--lx,0) * (1 - var(--p)) * -14px) calc(var(--ly,0) * (1 - var(--p)) * -8px)}
+  .winx-train .tvx-win{translate:calc(var(--lx,0) * (1 - var(--p)) * -7px) calc(var(--ly,0) * (1 - var(--p)) * -4px)}
+  #intro .winx-train .tvx-reveal video{translate:calc(var(--lx,0) * (1 - var(--p)) * 9px) calc(var(--ly,0) * (1 - var(--p)) * 6px)}
+}
+
 /* train: a larger body text than the TV intro's, with a tighter shadow so it holds against the clip */
 .winx-train .tvx-body{font-size:clamp(16px,2.15cqi,24px);line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.7),0 2px 18px rgba(0,0,0,.65)}
 @media (max-width:759px){.winx-train .tvx-body{font-size:clamp(15px,5.8cqi,18px)}}

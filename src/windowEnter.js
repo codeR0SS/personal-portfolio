@@ -121,5 +121,24 @@ export function mountWindowEnter(containerEl, data, onDone, opts) {
   layout();
   if ('ResizeObserver' in window) new ResizeObserver(layout).observe(stage); else addEventListener('resize', layout);
 
+  // Desktop only: the mouse shifts the viewpoint. The carriage moves against it and the beach beyond the glass with it, so
+  // the two part in depth. This eases --lx / --ly (-1..1) after the pointer; windowEnter.css turns them into movement.
+  const desktop = matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  let lx = 0, ly = 0, wantX = 0, wantY = 0, raf = 0, then = 0;
+  function follow(now) {
+    const k = 1 - Math.pow(0.92, Math.max(0, Math.min(50, now - then)) / 16.7); then = now;
+    lx += (wantX - lx) * k; ly += (wantY - ly) * k;
+    const settled = Math.abs(wantX - lx) + Math.abs(wantY - ly) < 0.002;
+    if (settled) { lx = wantX; ly = wantY; }
+    stage.style.setProperty('--lx', lx.toFixed(3)); stage.style.setProperty('--ly', ly.toFixed(3));
+    raf = settled ? 0 : requestAnimationFrame(follow);
+  }
+  function look(x, y) { wantX = x; wantY = y; if (!raf) { then = performance.now(); raf = requestAnimationFrame(follow); } }
+  addEventListener('pointermove', (e) => {
+    if (!desktop.matches || e.pointerType !== 'mouse' || root.classList.contains('tvx-ended')) return;
+    look((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => look(0, 0));   // mouse off the page: settle back to centre
+
   return api;
 }
