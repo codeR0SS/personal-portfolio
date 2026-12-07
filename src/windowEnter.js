@@ -1,11 +1,11 @@
 import './windowEnter.css';
 import { mountTvEnter } from './tvEnter.js';
 
-// TEST versions of the intro: the beach seen through a window instead of the TV and the film border.
-//   ?intro=window  a wooden window with a sill        ?intro=train  a train window between two seats
+// The intro: the beach seen through a window. The train is the live one (`introStyle` in content.js).
+//   ?intro=train  a train window between two seats    ?intro=window  a wooden window with a sill (kept for comparison)
 // The train has two photos: a wide one, and an upright one of the whole carriage for phones.
 // Scrolling goes through the window until only the beach is left. They reuse mountTvEnter for everything else (scroll,
-// clip, sound, skip, keys, entry buttons) and have the same contract; the live TV intro is untouched.
+// clip, sound, skip, keys, entry buttons) and have the same contract; the TV intro is still there at ?intro=tv.
 //
 // Each photo (wide 2000x1116, upright 1116x2000; glass made transparent) is drawn on a canvas in slices: only plain bands of wall or frame ever
 // stretch or shrink, so the objects keep their shape on any screen. A frame's `fit(W, H)` returns those slices for the

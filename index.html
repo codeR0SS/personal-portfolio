@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Amatic+SC:wght@700&family=Courier+Prime:wght@400;700&family=Pinyon+Script&family=Gaegu:wght@400;700&family=Caveat:wght@400;600&family=Bodoni+Moda:opsz,wght@6..96,400..700&display=swap" rel="stylesheet" />
 <link rel="preload" as="image" href="/intro-poster.webp" fetchpriority="high" />
+<!-- the intro stays black until its train photo is in: the upright one on phones, the wide one elsewhere (src/windowEnter.js) -->
+<link rel="preload" as="image" href="/intro-train-tall.webp" media="(max-width:759px) and (max-aspect-ratio:13/20)" fetchpriority="high" />
+<link rel="preload" as="image" href="/intro-train.webp" media="(min-width:760px), (min-aspect-ratio:13/20)" fetchpriority="high" />
 <style>/* first-paint guards, before the main stylesheet arrives */
 body{background:#0e0d0c}#intro{position:fixed;inset:0;z-index:20;background:#000}#enter,#backWork,#introMute{opacity:0;visibility:hidden}#introVideo{visibility:hidden}</style>
 <!-- the intro video stays hidden until the intro (TV or camera) has built itself around it; otherwise its poster flashes full-screen while the JS loads -->

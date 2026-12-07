@@ -1,4 +1,4 @@
-/* ── TEST intros: the beach through a window (src/windowEnter.js, ?intro=window | ?intro=train) ──
+/* ── Intro: the beach through a window (src/windowEnter.js; the train is the live one, ?intro=window the wooden one) ──
    Built on the TV intro (tvEnter.css); everything here is scoped to .winx, so the TV version is unaffected. */
 .winx-wait .tvx-stage{opacity:0}
 

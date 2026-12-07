@@ -87,7 +87,7 @@ function loadTransition() {
   // the sand and chair photos are only needed after the intro: fetch them quietly once the clips are on their way
   setTimeout(() => ['/sand.webp', '/ai-chair.webp', '/ai-shadow.webp', '/office-night.webp', '/office-day.webp', '/bottle-body.webp', '/bottle-scroll.webp', '/bottle-cork.webp', '/bottle-twine.webp'].forEach((u) => { const i = new Image(); i.decoding = 'async'; i.src = u; }), 1500);
 }
-// ── intro screen (camera: still.js, or the TV: tvEnter.js) comes first and leads into the intro clip. The entry buttons are
+// ── intro screen (the train window: windowEnter.js; also camera: still.js, TV: tvEnter.js) comes first and leads into the intro clip. The entry buttons are
 //    enabled 4 s after the clip starts and reach full strength when the intro calls back (clip ended / skipped / scrolled
 //    through the TV; the TV shows them only once its video fills the screen). ──
 let entryTimer = 0;

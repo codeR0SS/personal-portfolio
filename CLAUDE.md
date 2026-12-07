@@ -32,7 +32,7 @@ A scroll-driven, single-page portfolio: vanilla JS + Vite + `three`. No framewor
 - `ui.js`: `renderNote`, `renderPostcard`, `renderCases`/`fillCase` (frosted case-study popup, also used for AI experiments with `kind = 'lab'`).
 - `ai.js`: chair + shadow cut-outs, DOM newspaper projected onto the photo with a homography (`QUAD`, `PW/PH`, `BBOX`); flip animation; experiments list.
 - `desk.js`, `remind.js` (canvas sand cover, wipe + grain), `contact.js` (3D booklet), `peel.js` (page-peel via clip-path polygons + mirrored flap).
-- Intro: two concepts share one contract (`mountStill` in `still.js` = framed photo, `mountTvEnter` in `tvEnter.js` = scroll into a CRT). `introStyle` in `content.js` picks one; `?intro=camera|tv` overrides it for comparison.
+- Intro: the live one is the train window (`mountWindowEnter` in `windowEnter.js`: the beach clip behind a cut-out photo, `public/intro-train.webp`, or `intro-train-tall.webp` on phones). It is built on `mountTvEnter` (`tvEnter.js` = scroll into a CRT); `mountStill` (`still.js`, framed photo) shares the same contract. `introStyle` in `content.js` picks one; `?intro=train|window|tv|camera` overrides it for comparison.
 - `bottle.js` + `rope.js`: message-in-a-bottle that opens into the About page (procedural cord in the bottle image's pixel space).
 - `office.js`: "Back to work" desk photo (day/night) with a clickable MacBook desktop; hotspots are in the photo's 2000x1125 space. While it is open, scroll input is ignored. It reuses the case-study popup and mounts `board.js` (DOM LED projection board; links fire a bubbling `board:open` event).
 - `sidenav.js`: bottom glass dock, jumps via `goTo` in `main.js`.
