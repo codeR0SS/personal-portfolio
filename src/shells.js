@@ -239,14 +239,15 @@ export function createShells(canvas) {
     let layer = 0; items.forEach((it) => { const u = it.root.userData; u.py = layer; layer += u.s * 0.3; });
   }
   addEventListener('resize', resize); resize();
-  addEventListener('pointermove', (e) => { mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; });
 
   const ease = (x) => 1 - Math.pow(1 - x, 3), easeIO = (x) => x * x * (3 - 2 * x), lerp = (a, b, t) => a + (b - a) * t;
   let P = 0, T = 0, prev = 0, zeroAt = performance.now();
+  const touch = matchMedia('(pointer: coarse)').matches;          // follow a finger more tightly (as main.js does)
   function frame(now) {
     if (!active) { looping = false; return; }                    // off screen: stop rendering until setActive(true)
     const dt = Math.min(0.05, (now - (prev || now)) / 1000); prev = now;
-    P += (T - P) * Math.min(1, dt * 5);
+    P += (T - P) * Math.min(1, dt * (touch ? 9 : 5));
     const t = (now - t0) / 1000;
     items.forEach((it) => {
       const d = ease(clamp((t - it.delay) / 1.3));           // first drop onto the sand

@@ -7,6 +7,7 @@
 body.light-text{ --text:#fff6e6; --panel:rgba(12,16,38,.42); --line:rgba(255,246,230,.3); }
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
+html,body{overscroll-behavior:none}   /* swiping back up must not pull-to-refresh the page or rubber-band it */
 body{font-family:var(--sans);color:var(--text);background:#10183c;-webkit-font-smoothing:antialiased;transition:color .8s}
 body.locked{overflow:hidden}
 a{color:inherit;text-decoration:none}
@@ -500,7 +501,7 @@ body.cs-on .cs-win{transform:none;filter:none}
 .face.front,.face.back{background:linear-gradient(115deg,#f1f0ea 0%,#fbfbf8 30%,#f7f6f1 62%,#eceae2 100%)}
 
 /* plain sand pages between sections: breathing room in the scroll (mirrored, so the texture continues seamlessly) */
-.sand-spacer{position:fixed;inset:-2px 0;z-index:24;pointer-events:none;overflow:hidden;transform:translate3d(0,100vh,0)}
+.sand-spacer{position:fixed;inset:0;z-index:24;pointer-events:none;transform:translate3d(0,100vh,0)}   /* exactly one page, like the sections */
 .sand-spacer::before{content:"";position:absolute;inset:0;background:var(--sandbg);transform:scaleY(-1)}
 
 /* ── mouse parallax across the sand pages ──
@@ -511,7 +512,7 @@ body.cs-on .cs-win{transform:none;filter:none}
 #sand,#desk,#ai{background:none}
 #sand::before,#desk::before,#ai::before{content:"";position:absolute;inset:0 -24px;background:var(--sandbg);translate:calc(var(--px) * -8px) 0;pointer-events:none}
 .rm-base,.ct-sky{inset:0 -24px;translate:calc(var(--px) * -8px) 0}
-.sand-spacer::before{inset:0 -24px;translate:calc(var(--px) * -8px) 0}
+.sand-spacer::before{inset:-2px -24px;translate:calc(var(--px) * -8px) 0}   /* 2px over each neighbour, so no hairline */
 .sand-spacer.land{opacity:0;transition:opacity .5s ease}
 body.sand-on .sand-spacer.land{opacity:1}
 #sand{transition-duration:.5s;transition-delay:0s}

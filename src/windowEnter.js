@@ -21,17 +21,17 @@ function fitTrain(W, H) {
   const x = slices(IW, W / H < 0.9 ? [[260, 460], [1540, 1740]] : [[350, 450], [1550, 1650]], k, W, IW / 2);
   // up and down the window's straight sides stretch, but only to 2.3x as tall as it is wide: any height left over
   // after that is more wall above the hook rail, so it still reads as a train window and not a door
-  const top = Math.max(0, H - IH * k - Math.max(0, 2.3 * (1494 - 508) * k - (910 - 99) * k));
+  const top = Math.max(0, H - IH * k - Math.max(0, 2.3 * (1498 - 502) * k - (916 - 95) * k));
   const y = slices(IH, [[220, 360]], k, H - top, 505);
   const rows = y.list.map(([a, b, from, to]) => [a, b, from + top, to + top]);
   if (top) rows.unshift([0, 20, 0, top]);
-  return { src: '/intro-train.webp', cols: x.list, rows, open: { l: x.at(508), t: y.at(99) + top, r: x.at(1494), b: y.at(910) + top } };
+  return { src: '/intro-train.webp', cols: x.list, rows, open: { l: x.at(502), t: y.at(95) + top, r: x.at(1498), b: y.at(916) + top } };
 }
 
 // The upright train photo (1116x2000). Its window is wider than tall and too small for the type, so the plain stretch of
 // wall and window frame above the headrests is lengthened; the floor and ceiling hang off the screen to make room.
 function fitTrainPhone(W, H) {
-  const glass = { l: 281, t: 716, r: 836, b: 1201 }, band = { y0: 760, y1: 890 };
+  const glass = { l: 279, t: 712, r: 839, b: 1205 }, band = { y0: 760, y1: 890 };
   const k = W / 866;   // the glass ends up 64% of the screen's width, with the seats still in view either side
   const gw = (glass.r - glass.l) * k, natural = (glass.b - glass.t) * k;
   const extra = Math.max(0, H - 2000 * k, Math.min(1.35 * gw, 0.55 * H) - natural);   // how much longer the glass gets

@@ -23,7 +23,7 @@ A scroll-driven, single-page portfolio: vanilla JS + Vite + `three`. No framewor
 
 ### Scroll model (`src/main.js`)
 - Progress values, each 0..1 with a smoothed twin (`*d`): `shells` target (spread), `At` (AI), `Bt` (desk), `Ct` (reminder), `Dt` (contact). `onScrub` routes input to the first unfinished stage; scrolling up unwinds in reverse. `armReopen` brings the About note back when pulling up at the very start.
-- `layoutWorld()` lays the sections out one screen apart with plain sand spacer pages between them and pans the whole stack by camera position `cam` (a handoff crosses a spacer, then arrives at the next section). Sections do not fade; earlier artifacts stay in place and pan away. Every layer is `position: fixed` and moved with `translate3d(...vh)`; don't give section roots their own opacity/visibility.
+- `layoutWorld()` lays the sections out one screen apart with plain sand spacer pages between them and pans the whole stack by camera position `cam` (a handoff crosses a spacer, then arrives at the next section). Sections do not fade; earlier artifacts stay in place and pan away. Every layer is `position: fixed; inset: 0` and moved by a percentage of its own height (`translate3d(0, n%, 0)`, never `vh`: on phones `vh` is taller than the visible screen and opens gaps between pages); don't give section roots their own opacity/visibility.
 - Sand continuity: all sand layers use `--sandbg`; alternate layers are mirrored (`scaleY(-1)`) so edges tile. Spacers are mirrored; case study page, AI, desk, reminder, contact are not. Keep this alternation if you add or remove a page.
 - Each section module exposes `update(progress, ...)` called per frame from `main.js`; its own animation windows are tuned to the pan windows in `layoutWorld`.
 

@@ -20,7 +20,8 @@
 
 /* train: the wall around its one window is solid, so the screen's layer (shade, red glows, grain) sits on the glass
    and grows with it; left full-screen, the glows would be hidden behind the wall */
-.winx-train .tvx-scr{left:var(--wl,0)!important;top:var(--wt,0)!important;width:var(--ww,100%)!important;height:var(--wh,100%)!important;
+.winx-train .tvx-scr{left:calc(var(--wl,0px) - 3px)!important;top:calc(var(--wt,0px) - 3px)!important;   /* 3px under the seal all round */
+  width:calc(var(--ww,100%) + 6px)!important;height:calc(var(--wh,100%) + 6px)!important;
   transform-origin:50% 50%;transform:translate(calc(var(--tx,0px) * var(--p)),calc(var(--ty,0px) * var(--p))) scale(calc(1 + var(--ds,.5) * var(--p)))!important}
 
 /* train: a larger body text than the TV intro's, with a tighter shadow so it holds against the clip */

@@ -29,7 +29,9 @@ if (HERO) import('./scene.js').then((mod) => { world = mod.createScene($('bg'));
 const shells = createShells($('shells'));
 let Lt = 0, Ld = 0, lZeroAt = 0, At = 0, Ad = 0, Bt = 0, Bd = 0, Ct = 0, Cd = 0, Dt = 0, Dd = 0, Et = 0, Ed = 0, contact = null, ai = null, desk = null, remind = null; // stage progress: AI newspaper (A) and desk (B) // AI-section scroll progress (target / smoothed)
 const mouse = { x: 0, y: 0 };
-window.addEventListener('pointermove', (e) => { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = (e.clientY / innerHeight) * 2 - 1; });
+window.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = (e.clientY / innerHeight) * 2 - 1; });   // a swiping finger must not drag the parallax (restyling every layer each frame)
+const touch = matchMedia('(pointer: coarse)').matches;
+const FOLLOW = touch ? 9 : 4.5;                                 // how fast the pages catch up with the input: tighter under a finger
 
 let lastCur = -1, cur = 0, intro = 0, entered = false, last = performance.now(), t0 = last;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,9 +57,9 @@ function frame(now) {
   if (entered && intro < 1) intro = Math.min(1, intro + dt * 0.45);
   world.update(cur, (now - t0) / 1000, dt, mouse, entered ? 1 - Math.pow(1 - intro, 3) : 0);
   if (cur !== lastCur) { lastCur = cur; updateClock(cur); }
-  Ld += (Lt - Ld) * Math.min(1, dt * 4.5); if (Lt > 0.001) lZeroAt = 0; else if (!lZeroAt) lZeroAt = performance.now();
-  Ad += (At - Ad) * Math.min(1, dt * 4.5); Bd += (Bt - Bd) * Math.min(1, dt * 4.5); ai?.update(Ad, Bd); Cd += (Ct - Cd) * Math.min(1, dt * 4.5); desk?.update(Bd, Cd); Dd += (Dt - Dd) * Math.min(1, dt * 4.5); Ed += (Et - Ed) * Math.min(1, dt * 4.5); remind?.update(Cd, Dd); contact?.update(Dd); layoutWorld();
-  Nd += (Nt - Nd) * (reduce ? 1 : Math.min(1, dt * 5)); applyNote(Nd); footerUpdate(); dhStep(dt); updateNav();
+  Ld += (Lt - Ld) * Math.min(1, dt * FOLLOW); if (Lt > 0.001) lZeroAt = 0; else if (!lZeroAt) lZeroAt = performance.now();
+  Ad += (At - Ad) * Math.min(1, dt * FOLLOW); Bd += (Bt - Bd) * Math.min(1, dt * FOLLOW); ai?.update(Ad, Bd); Cd += (Ct - Cd) * Math.min(1, dt * FOLLOW); desk?.update(Bd, Cd); Dd += (Dt - Dd) * Math.min(1, dt * FOLLOW); Ed += (Et - Ed) * Math.min(1, dt * FOLLOW); remind?.update(Cd, Dd); contact?.update(Dd); layoutWorld();
+  Nd += (Nt - Nd) * (reduce ? 1 : Math.min(1, dt * (touch ? 9 : 5))); applyNote(Nd); footerUpdate(); dhStep(dt); updateNav();
   sandUI(shells.progress());
   if (cur > 0.8) audio.setNight((cur - 0.8) / 0.2);
   requestAnimationFrame(frame);
@@ -141,7 +143,7 @@ function reveal() {
 //    Scrolling back up plays it in reverse. ──
 const noteEl = $('note'), nveil = $('nveil'), B = document.body;
 const DOWN_KEYS = [' ', 'ArrowDown', 'PageDown', 'Enter'], UP_KEYS = ['ArrowUp', 'PageUp'];
-const EV = ['wheel', 'touchstart', 'touchmove', 'keydown'];
+const EV = ['wheel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'keydown'];
 // the message bottle: clicking it pops the cork, the scroll slides out and becomes the About-me page (the page peels in while that plays)
 const bottle = createBottle({
   instant: reduce,
@@ -180,17 +182,38 @@ function sandUI(P) {
   $('postcard').classList.toggle('live', P > 0.9 && At < 0.02);
   pcEls.forEach((el) => el.style.setProperty('--t', easeOut(clamp01((P - +el.dataset.a) / 0.4)).toFixed(4)));
 }
+// Touch: a stage takes about half a screen of finger travel, and a flick keeps gliding after the finger lifts, slowing down.
+const blocked = () => hopping || office?.isOpen() || B.classList.contains('cs-on') || B.classList.contains('lab-on') || remind?.busy();
+const GLIDE_MAX = 0.003;                                   // fastest glide, in stages per ms (a whole glide is at most ~0.6 of a stage)
+let glide = 0, touchT = 0, speed = 0;
+function fling() {
+  let v = Math.max(-GLIDE_MAX, Math.min(GLIDE_MAX, speed)), before = performance.now();
+  const step = (now) => {
+    const ms = Math.max(0, Math.min(40, now - before)); before = now;
+    if (!noteStarted || !bottle.isOpen() || bottle.busy() || blocked()) return;      // never glide into the bottle or past a popup
+    scrub(v * ms); v *= Math.pow(0.995, ms);
+    if (Math.abs(v) > 0.0002) glide = requestAnimationFrame(step);
+  };
+  glide = requestAnimationFrame(step);
+}
 function onScrub(e) {
-  if (e.type === 'touchstart') { touchY = e.touches[0].clientY; return; }
-  if (hopping || office?.isOpen() || B.classList.contains('cs-on') || B.classList.contains('lab-on') || remind?.busy()) return;
-  let d = 0;
-  if (e.type === 'wheel') d = e.deltaY / 1500;
-  else if (e.type === 'touchmove') { d = (touchY - e.touches[0].clientY) / 700; touchY = e.touches[0].clientY; }
-  else if (e.type === 'keydown') {
+  if (e.type === 'touchend') { if (e.timeStamp - touchT < 90 && Math.abs(speed) > 0.0006) fling(); speed = 0; return; }
+  cancelAnimationFrame(glide);                              // any new input takes over from a glide
+  if (e.type === 'touchstart' || e.type === 'touchcancel') { touchY = e.touches[0]?.clientY ?? touchY; touchT = e.timeStamp; speed = 0; return; }
+  if (blocked()) { speed = 0; return; }                    // (a finger wiping the sand must not fling the page when it lifts)
+  if (e.type === 'wheel') scrub(e.deltaY / 1500);
+  else if (e.type === 'touchmove') {
+    const y = e.touches[0].clientY, d = (touchY - y) / Math.max(380, Math.min(700, innerHeight * 0.55));
+    speed = 0.3 * speed + 0.7 * d / Math.max(8, e.timeStamp - touchT);
+    touchY = y; touchT = e.timeStamp;
+    if (e.touches.length > 1) speed = 0; else scrub(d);
+  } else if (e.type === 'keydown') {
     if (e.key === 'End') { bottle.forceOpened(); Nt = NOTE.end; Lt = 1; shells.setTarget(1); At = 1; Bt = 1; Ct = 1; Dt = 1; Et = 1; return; }
     if (e.key === 'Home') { bottle.reset(); Lt = 0; Et = 0; Dt = 0; Ct = 0; Bt = 0; At = 0; shells.setTarget(0); Nt = NOTE.blurIn; return; }
-    d = DOWN_KEYS.includes(e.key) ? 0.2 : UP_KEYS.includes(e.key) ? -0.2 : 0;
+    scrub(DOWN_KEYS.includes(e.key) ? 0.2 : UP_KEYS.includes(e.key) ? -0.2 : 0);
   }
+}
+function scrub(d) {                                         // move the first unfinished stage by d (negative unwinds)
   if (!d) return;
   if (bottle.busy()) return;                                                                            // the bottle is opening: let it finish
   if (bottle.isOpen() && d < 0 && Lt <= 0.001 && Nt <= NOTE.blurIn + 0.004) { if (Nd <= NOTE.blurIn + 0.02) bottle.close(); return; }   // pulled back past the page: the scroll returns to the bottle
@@ -393,7 +416,8 @@ function layoutWorld() {
   if (Math.abs(cam - lastCam) < 0.00005) return; lastCam = cam;
   WORLD.forEach((w, i) => {
     const y = i - cam, els = Array.isArray(w) ? w : [w], hide = Math.abs(y) >= 1;
-    const tf = `translate3d(0,${(y * 100).toFixed(3)}vh,0)`, vis = hide ? 'hidden' : 'visible';
+    // % of the layer's own height, not vh: on phones vh ignores the browser's bars, so pages would travel further than they are tall
+    const tf = `translate3d(0,${(y * 100).toFixed(3)}%,0)`, vis = hide ? 'hidden' : 'visible';
     els.forEach((el) => { el.style.transform = tf; if (el.style.visibility !== vis) el.style.visibility = vis; });
   });
   shells.setActive(cam > 0.001 && cam < 1.999);                  // the heap/ring canvas only renders while its page is visible
