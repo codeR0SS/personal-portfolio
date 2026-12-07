@@ -97,11 +97,11 @@ video.addEventListener('playing', () => {
   video.classList.add('on'); loadTransition();
   if (!entryTimer) entryTimer = setTimeout(() => { ready.video = true; check(); }, 4000);
 }, { once: true });
-// The intro concepts share this contract; ?intro=camera|tv|window|train in the URL overrides `introStyle` (content.js) for comparing them.
+// The intro concepts share this contract; ?intro=train|tv|camera in the URL overrides `introStyle` (content.js) for comparing them.
 const introPick = new URLSearchParams(location.search).get('intro') || introStyle;
 const mountIntro = introPick === 'camera' ? (el, done, o) => mountStill(el, stillScreen, done, o)
-  : introPick === 'window' || introPick === 'train' ? (el, done, o) => mountWindowEnter(el, introTv, done, o, introPick)
-  : (el, done, o) => mountTvEnter(el, introTv, done, o);
+  : introPick === 'tv' ? (el, done, o) => mountTvEnter(el, introTv, done, o)
+  : (el, done, o) => mountWindowEnter(el, introTv, done, o);
 const still = mountIntro($('still'), (reason, { focusWasHere } = {}) => {
   ready.video = ready.min = ready.fonts = ready.scene = true; check();
   $('intro').classList.add('i-end');

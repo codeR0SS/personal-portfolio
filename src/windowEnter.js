@@ -1,53 +1,32 @@
 import './windowEnter.css';
 import { mountTvEnter } from './tvEnter.js';
 
-// The intro: the beach seen through a window. The train is the live one (`introStyle` in content.js).
-//   ?intro=train  a train window between two seats    ?intro=window  a wooden window with a sill (kept for comparison)
-// The train has two photos: a wide one, and an upright one of the whole carriage for phones.
-// Scrolling goes through the window until only the beach is left. They reuse mountTvEnter for everything else (scroll,
-// clip, sound, skip, keys, entry buttons) and have the same contract; the TV intro is still there at ?intro=tv.
+// The intro: the beach seen through a train window. Scrolling goes through the window until only the beach is left.
+// It reuses mountTvEnter for everything else (scroll, clip, sound, skip, keys, entry buttons) and has the same contract;
+// the TV intro is still there at ?intro=tv.
 //
-// Each photo (wide 2000x1116, upright 1116x2000; glass made transparent) is drawn on a canvas in slices: only plain bands of wall or frame ever
-// stretch or shrink, so the objects keep their shape on any screen. A frame's `fit(W, H)` returns those slices for the
-// screen as [sourceFrom, sourceTo, screenFrom, screenTo] per column and per row, plus the opening on screen.
+// There are two photos with the glass made transparent: a wide one (2000x1116) and, for phones, an upright one of the
+// whole carriage (1116x2000). Each is drawn on a canvas in slices: only plain bands of wall or frame ever stretch or
+// shrink, so the objects keep their shape on any screen. `fitTrain(W, H)` returns those slices for the screen as
+// [sourceFrom, sourceTo, screenFrom, screenTo] per column and per row, plus the opening on screen.
 
 const IW = 2000, IH = 1116;
 
-const FRAMES = {
-  window: {
-    src: '/intro-window.webp',
-    fit(W, H) {
-      const open = { l: 264, t: 59, r: 1647, b: 927 }, band = { x0: 300, x1: 1380, y0: 470, y1: 620 };
-      // tall screens show less of the left-hand panes so the opening stays wide enough for the type
-      const tall = W / H < 0.9, xa = tall ? 196 : 0;
-      const k = tall ? W / 1300 : Math.min(W / IW, H / IH);
-      const x1 = (band.x0 - xa) * k, x2 = W - (IW - band.x1) * k, y1 = band.y0 * k, y2 = H - (IH - band.y1) * k;
-      return {
-        cols: [[xa, band.x0, 0, x1], [band.x0, band.x1, x1, x2], [band.x1, IW, x2, W]],
-        rows: [[0, band.y0, 0, y1], [band.y0, band.y1, y1, y2], [band.y1, IH, y2, H]],
-        open: { l: (open.l - xa) * k, t: open.t * k, r: W - (IW - open.r) * k, b: H - (IH - open.b) * k },
-      };
-    },
-  },
-  train: {
-    src: '/intro-train.webp',
-    fit(W, H) {
-      if (W < 760 && W / H < 0.65) return fitTrainPhone(W, H);
-      // cover the screen, but never so large that the window itself (or a sliver of each seat) is pushed off it
-      const k = Math.min(Math.max(W / IW, H / IH), W / 1480, H / 930);
-      // sideways the plain wall either side of the window gives or takes the difference (then the seats are cropped).
-      // On upright screens more of that wall can go, which brings the seats in closer.
-      const x = slices(IW, W / H < 0.9 ? [[260, 460], [1540, 1740]] : [[350, 450], [1550, 1650]], k, W, IW / 2);
-      // up and down the window's straight sides stretch, but only to 2.3x as tall as it is wide: any height left over
-      // after that is more wall above the hook rail, so it still reads as a train window and not a door
-      const top = Math.max(0, H - IH * k - Math.max(0, 2.3 * (1494 - 508) * k - (910 - 99) * k));
-      const y = slices(IH, [[220, 360]], k, H - top, 505);
-      const rows = y.list.map(([a, b, from, to]) => [a, b, from + top, to + top]);
-      if (top) rows.unshift([0, 20, 0, top]);
-      return { cols: x.list, rows, open: { l: x.at(508), t: y.at(99) + top, r: x.at(1494), b: y.at(910) + top } };
-    },
-  },
-};
+function fitTrain(W, H) {
+  if (W < 760 && W / H < 0.65) return fitTrainPhone(W, H);
+  // cover the screen, but never so large that the window itself (or a sliver of each seat) is pushed off it
+  const k = Math.min(Math.max(W / IW, H / IH), W / 1480, H / 930);
+  // sideways the plain wall either side of the window gives or takes the difference (then the seats are cropped).
+  // On upright screens more of that wall can go, which brings the seats in closer.
+  const x = slices(IW, W / H < 0.9 ? [[260, 460], [1540, 1740]] : [[350, 450], [1550, 1650]], k, W, IW / 2);
+  // up and down the window's straight sides stretch, but only to 2.3x as tall as it is wide: any height left over
+  // after that is more wall above the hook rail, so it still reads as a train window and not a door
+  const top = Math.max(0, H - IH * k - Math.max(0, 2.3 * (1494 - 508) * k - (910 - 99) * k));
+  const y = slices(IH, [[220, 360]], k, H - top, 505);
+  const rows = y.list.map(([a, b, from, to]) => [a, b, from + top, to + top]);
+  if (top) rows.unshift([0, 20, 0, top]);
+  return { src: '/intro-train.webp', cols: x.list, rows, open: { l: x.at(508), t: y.at(99) + top, r: x.at(1494), b: y.at(910) + top } };
+}
 
 // The upright train photo (1116x2000). Its window is wider than tall and too small for the type, so the plain stretch of
 // wall and window frame above the headrests is lengthened; the floor and ceiling hang off the screen to make room.
@@ -85,12 +64,11 @@ function slices(size, bands, k, screen, mid) {
   return { list: cuts.slice(1).map((c, i) => [cuts[i], c, pos[i] + off, pos[i + 1] + off]), at: (s) => at(s) + off };
 }
 
-export function mountWindowEnter(containerEl, data, onDone, opts, name = 'window') {
-  const frame = FRAMES[name];
+export function mountWindowEnter(containerEl, data, onDone, opts) {
   const api = mountTvEnter(containerEl, data, onDone, opts);
   const root = containerEl.querySelector('.tvx-root');
   const stage = root.querySelector('.tvx-stage');
-  root.classList.add('winx', `winx-${name}`, 'winx-wait');
+  root.classList.add('winx', 'winx-train', 'winx-wait');
 
   const canvas = document.createElement('canvas');
   canvas.className = 'winx-frame';
@@ -109,7 +87,7 @@ export function mountWindowEnter(containerEl, data, onDone, opts, name = 'window
   function layout() {
     const W = stage.clientWidth, H = stage.clientHeight;
     if (!W || !H) return;
-    const { cols, rows, open: o, src = frame.src, phone = false } = frame.fit(W, H);
+    const { cols, rows, open: o, src, phone = false } = fitTrain(W, H);
     root.classList.toggle('winx-phone', phone);
     const ow = o.r - o.l, oh = o.b - o.t, ox = o.l + ow / 2, oy = o.t + oh / 2;
     const set = (n, v) => stage.style.setProperty(n, v);
@@ -136,7 +114,7 @@ export function mountWindowEnter(containerEl, data, onDone, opts, name = 'window
     if (started) return;
     started = true;
     root.classList.remove('winx-wait');
-    // the opening titles (train, windowEnter.css) start once their typefaces are in, or after 1.5 s at the latest
+    // the opening titles (windowEnter.css) start once their typefaces are in, or after 1.5 s at the latest
     const faces = document.fonts ? Promise.all([document.fonts.load("400 80px 'Pinyon Script'"), document.fonts.load("600 60px 'Bodoni Moda'")]) : Promise.resolve();
     Promise.race([faces.catch(() => {}), new Promise((r) => setTimeout(r, 1500))]).then(() => root.classList.add('winx-go'));
   }

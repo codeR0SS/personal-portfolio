@@ -303,7 +303,7 @@ export const stillScreen = {
 // ─────────────────────────────────────────────────────────────
 //  Intro concept B, the TV screen (src/intro-tv.js): a rounded screen on a navy page showing the intro video's first frame,
 //  smeared and washed light (public/intro-tv.webp, made from the same frame), with a greeting, a short line about me and Enter.
-//  Which intro runs: `introStyle` below ('train', 'tv', 'window' or 'camera'). Add ?intro=<name> to the URL to compare them.
+//  Which intro runs: `introStyle` below ('train', 'tv' or 'camera'). Add ?intro=<name> to the URL to compare them.
 //  The live one is the train window (src/windowEnter.js); it takes its words and clip from `introTv` below.
 // ─────────────────────────────────────────────────────────────
 export const introStyle = 'train';
