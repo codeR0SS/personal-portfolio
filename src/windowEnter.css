@@ -1,0 +1,66 @@
+/* ── TEST intros: the beach through a window (src/windowEnter.js, ?intro=window | ?intro=train) ──
+   Built on the TV intro (tvEnter.css); everything here is scoped to .winx, so the TV version is unaffected. */
+.winx-wait .tvx-stage{opacity:0}
+
+/* no TV outline and no film border: the clip fills the screen behind the window */
+.winx .tvx-perf,.winx .tvx-edge{display:none}
+.winx .tvx-reveal{clip-path:none!important}
+.winx .tvx-scr{left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}
+
+/* the window itself: grows around its opening as you scroll, and has faded away before the sill could linger */
+.winx-frame{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;
+  transform-origin:var(--ox,50%) var(--oy,50%);
+  transform:translate(calc(var(--tx,0px) * var(--p)),calc(var(--ty,0px) * var(--p))) scale(calc(1 + var(--ds,.5) * var(--p)));
+  opacity:calc(1 - clamp(0,(var(--p) - .55) / .3,1))}
+.winx.tvx-full .winx-frame{visibility:hidden}
+.winx.tvx-moving .winx-frame{will-change:transform,opacity}
+
+/* the type and the scroll cue sit inside the opening (--wl/--wt/--ww/--wh come from windowEnter.js) */
+.winx .tvx-frame{display:block;padding:0}
+.winx .tvx-win{position:absolute;left:var(--wl,10%);top:var(--wt,5%);width:var(--ww,80%);height:var(--wh,78%);aspect-ratio:auto}
+
+/* train: the wall around its one window is solid, so the screen's layer (shade, red glows, grain) sits on the glass
+   and grows with it; left full-screen, the glows would be hidden behind the wall */
+.winx-train .tvx-scr{left:var(--wl,0)!important;top:var(--wt,0)!important;width:var(--ww,100%)!important;height:var(--wh,100%)!important;
+  transform-origin:50% 50%;transform:translate(calc(var(--tx,0px) * var(--p)),calc(var(--ty,0px) * var(--p))) scale(calc(1 + var(--ds,.5) * var(--p)))!important}
+
+/* train: a larger body text than the TV intro's, with a tighter shadow so it holds against the clip */
+.winx-train .tvx-body{font-size:clamp(16px,2.15cqi,24px);line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.7),0 2px 18px rgba(0,0,0,.65)}
+@media (max-width:759px){.winx-train .tvx-body{font-size:clamp(15px,5.8cqi,18px)}}
+
+/* train: opening titles. "Hi," is written on from the left, "I AM ROHIT" pulls into focus, then the body text rises
+   line by line, with the scroll cue. They run once; scrolling still fades the whole block (--t, tvEnter.css) */
+@media (prefers-reduced-motion:no-preference){
+  .winx-train .tvx-hello{padding:.2em .3em;margin:-.2em 0 -.24em;opacity:0;     /* the padding keeps the swashes inside the mask */
+    -webkit-mask:linear-gradient(100deg,#000 42%,transparent 58%) 100% 0/300% 100% no-repeat;
+            mask:linear-gradient(100deg,#000 42%,transparent 58%) 100% 0/300% 100% no-repeat}
+  .winx-train .tvx-title,.winx-train .tvx-body span,.winx-train .tvx-mouse,.winx-train .tvx-cue-t{opacity:0}
+  .winx-train.winx-go .tvx-hello{animation:winx-write 1.6s cubic-bezier(.45,.05,.35,1) .4s both}
+  .winx-train.winx-go .tvx-title{animation:winx-focus 2s cubic-bezier(.16,1,.3,1) 1.35s both}
+  .winx-train.winx-go .tvx-body span{animation:winx-rise 1.2s cubic-bezier(.2,.8,.2,1) 3s both}
+  .winx-train.winx-go .tvx-body span + span{animation-delay:3.4s}
+  .winx-train.winx-go .tvx-mouse,.winx-train.winx-go .tvx-cue-t{animation:winx-fade 1.2s ease 3s both}     /* with the body text */
+}
+@keyframes winx-write{
+  0%{opacity:0;-webkit-mask-position:100% 0;mask-position:100% 0}
+  15%{opacity:1}
+  100%{opacity:1;-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes winx-focus{from{opacity:0;filter:blur(16px);transform:scale(1.12)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes winx-rise{from{opacity:0;filter:blur(6px);transform:translateY(14px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes winx-fade{from{opacity:0}to{opacity:1}}
+
+/* train on a phone (its upright photo): the type has the glass to itself and the scroll cue moves down onto the floor */
+.winx-train.winx-phone .tvx-win{grid-template-rows:1fr}
+.winx-train.winx-phone .tvx-copy{padding:4% 6%}
+.winx-train.winx-phone .tvx-cue{position:absolute;left:0;right:0;padding:0;bottom:calc(max(18px,env(safe-area-inset-bottom)) - var(--below,0px))}
+
+/* short screens (a phone on its side): the opening is shallow, so the type and the cue shrink to stay above the sill */
+@media (max-height:500px){
+  .winx .tvx-copy{padding-top:2%;padding-bottom:0}
+  .winx .tvx-hello{font-size:min(9cqi,11vh)}
+  .winx .tvx-title{font-size:min(8cqi,9.5vh)}
+  .winx .tvx-body{margin-top:8px;font-size:13px;max-width:52ch}
+  .winx-train .tvx-body{font-size:14px;line-height:1.4}
+  .winx .tvx-cue{padding-bottom:8px;gap:5px}
+  .winx .tvx-mouse{--mw:16px}
+}

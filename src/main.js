@@ -13,6 +13,7 @@ import { createSideNav } from './sidenav.js';
 import { createOffice } from './office.js';
 import { mountStill } from './still.js';
 import { mountTvEnter } from './tvEnter.js';
+import { mountWindowEnter } from './windowEnter.js';
 import { stillScreen, introTv, introStyle } from './content.js';
 
 const $ = (id) => document.getElementById(id);
@@ -96,9 +97,11 @@ video.addEventListener('playing', () => {
   video.classList.add('on'); loadTransition();
   if (!entryTimer) entryTimer = setTimeout(() => { ready.video = true; check(); }, 4000);
 }, { once: true });
-// Two intro concepts share this contract; ?intro=camera|tv in the URL overrides `introStyle` (content.js) for comparing them.
+// The intro concepts share this contract; ?intro=camera|tv|window|train in the URL overrides `introStyle` (content.js) for comparing them.
 const introPick = new URLSearchParams(location.search).get('intro') || introStyle;
-const mountIntro = introPick === 'camera' ? (el, done, o) => mountStill(el, stillScreen, done, o) : (el, done, o) => mountTvEnter(el, introTv, done, o);
+const mountIntro = introPick === 'camera' ? (el, done, o) => mountStill(el, stillScreen, done, o)
+  : introPick === 'window' || introPick === 'train' ? (el, done, o) => mountWindowEnter(el, introTv, done, o, introPick)
+  : (el, done, o) => mountTvEnter(el, introTv, done, o);
 const still = mountIntro($('still'), (reason, { focusWasHere } = {}) => {
   ready.video = ready.min = ready.fonts = ready.scene = true; check();
   $('intro').classList.add('i-end');
