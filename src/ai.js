@@ -89,6 +89,11 @@ export function createAI({ onOpen }) {
           <p class="np-foot">Built with AI, tested on friends.</p>`;
   root.innerHTML = `
     <div class="ai-photo">
+      <div class="ai-props" aria-hidden="true">
+        <img class="ap ap-coco" src="/ai-coconuts.webp" alt="" width="760" height="496" draggable="false" decoding="async">
+        <img class="ap ap-flip" src="/ai-flipflops.webp" alt="" width="760" height="484" draggable="false" decoding="async">
+        <div class="ap ap-crab"><i></i></div>
+      </div>
       <img class="ai-bg ai-shadow" src="/ai-shadow.webp" alt="" draggable="false">
       <img class="ai-bg ai-chair" src="/ai-chair.webp" alt="" draggable="false">
     </div>
@@ -113,18 +118,55 @@ export function createAI({ onOpen }) {
   function layout() {
     const W = innerWidth, H = innerHeight;
     const s = Math.min((W * 0.9) / BBOX[2], (H * 0.97) / BBOX[3]);               // the whole chair always fits (a little larger than before)
-    const cx = W * (W / H > 1.15 ? 0.44 : 0.5);                                   // nudged to the left on wide screens
+    const cx = W * (W / H > 1.15 ? 0.44 : 0.5);                                   // nudged to the left on wide screens (the props are on the right)
     ox = cx - (BBOX[0] + BBOX[2] / 2) * s; oy = H / 2 - (BBOX[1] + BBOX[3] / 2) * s; sc = s;
     for (const b of bgs) Object.assign(b.style, { width: IMG_W * s + 'px', height: IMG_H * s + 'px', left: ox + 'px', top: oy + 'px' });
     const z = Math.min((H * 0.9) / PH, (W * 0.94) / PW), w = PW * z, h = PH * z, x0 = (W - w) / 2, y0 = (H - h) / 2;
     TQ = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]].map(([x, y]) => [(x - ox) / sc, (y - oy) / sc]);
-    place();
+    place(); layoutProps(s);
+  }
+  // Beach props on the sand around the chair (the images are renders of props lit from the upper right, shadows baked in).
+  // Wide screens: coconuts and flip-flops on the right. Portrait phones: coconuts below the chair. The crab walks sideways on the free sand beside them (see crabLoop).
+  const props = root.querySelector('.ai-props'), pq = (k) => props.querySelector(k);
+  let crabBox = null;
+  function layoutProps(s) {
+    const W = innerWidth, H = innerHeight, wide = W / H > 1, L = ox + 526 * s, R = ox + 1405 * s;            // the chair's visible left / right edge (screen px)
+    const put = (el, w, x, y, rot = 0) => { Object.assign(el.style, { width: w + 'px', left: x + 'px', top: y + 'px', transform: rot ? `rotate(${rot}deg)` : '' }); el.hidden = false; };
+    const coco = pq('.ap-coco'), flip = pq('.ap-flip'), crab = pq('.ap-crab');
+    if (wide) {
+      const cw = Math.min(Math.max((W - R) * 0.95, 170), 380);
+      put(coco, cw, R + (W - R) * 0.03, H * 0.5);
+      const fw = Math.min(Math.max((W - R) * 1.0, 150), 330);
+      put(flip, fw, W - fw - W * 0.04, H * 0.06, -14);
+      const kw = Math.min(Math.max(s * 105, 60), 130);
+      put(crab, kw, R, H * 0.8 - kw * 0.35); crabBox = { w: kw, x0: R - (R - L) * 0.1, x1: W - kw - 20 };
+    } else {
+      const bot = oy + (BBOX[1] + BBOX[3]) * s;
+      const cw = Math.min(W * 0.46, 200);
+      put(coco, cw, W * 0.04, Math.min(bot + (H - bot) * 0.12, H - 140 - cw * 0.65));
+      flip.hidden = true;
+      const kw = 74; put(crab, kw, W * 0.55, Math.min(H - 130 - kw * 0.35, bot + (H - bot) * 0.3)); crabBox = { w: kw, x0: W * 0.44, x1: W - kw - 12 };
+    }
+    crabHome();
+  }
+  // The crab: scuttles sideways in short runs, stops, looks around, goes again. Two drawn leg poses alternate while it moves.
+  const crabEl = root.querySelector('.ap-crab'), crabI = crabEl.firstElementChild;
+  let crabX = 0, crabTimer = 0, stepTimer = 0, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function crabHome() { clearTimeout(crabTimer); clearInterval(stepTimer); crabX = 0; crabEl.style.transition = 'none'; crabEl.style.translate = '0 0'; crabI.className = ''; if (crabBox && !reduce) crabTimer = setTimeout(crabGo, 1800); }
+  function crabGo() {
+    if (document.hidden || !crabBox) { crabTimer = setTimeout(crabGo, 2500); return; }
+    const range = crabBox.x1 - crabBox.x0, base = parseFloat(crabEl.style.left);
+    const target = Math.max(crabBox.x0 - base, Math.min(crabBox.x1 - base, crabX + (Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * range * 0.5)));
+    const dist = Math.abs(target - crabX), dur = Math.max(500, dist / 0.085);      // ~85 px per second
+    crabEl.style.transition = `translate ${dur}ms cubic-bezier(.4,0,.6,1)`; crabEl.style.translate = `${target}px ${(Math.random() - 0.5) * 24}px`; crabX = target;
+    let f = 0; clearInterval(stepTimer); stepTimer = setInterval(() => { f ^= 1; crabI.className = f ? 'f2' : ''; }, 130);
+    crabTimer = setTimeout(() => { clearInterval(stepTimer); crabI.className = ''; crabTimer = setTimeout(crabGo, 1600 + Math.random() * 3200); }, dur);
   }
   addEventListener('resize', layout); layout();
 
   // Click the newspaper → the page blurs (shared veil) and a blown-up copy of the lab page opens; its rows open the case popup.
   const zoom = document.createElement('div');
-  zoom.id = 'aiZoom'; zoom.setAttribute('aria-hidden', 'true');
+  zoom.id = 'aiZoom'; zoom.setAttribute('aria-hidden', 'true'); zoom.setAttribute('role', 'dialog'); zoom.setAttribute('aria-modal', 'true'); zoom.setAttribute('aria-label', 'AI experiments');
   zoom.innerHTML = `<div class="az-sheet"><div class="face zoomf">${backHTML}</div></div>`;
   document.body.appendChild(zoom);
   const az = zoom.querySelector('.az-sheet'), B = document.body;

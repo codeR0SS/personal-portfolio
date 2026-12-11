@@ -29,18 +29,44 @@
 /* the reveal: the video never changes size; the clip-path (set by tvEnter.js) cuts it to the TV's outline and opens out */
 .tvx-reveal{position:absolute;inset:0;overflow:hidden;clip-path:inset(18% 12% round 5% / 9%)}
 /* the video is laid out "contain" and scaled: --s0 (covering the screen, pushed in) → --s1 (its end size; see tvEnter.js) */
-#intro .tvx-reveal video,.tvx-reveal video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
-  transform:scale(calc(var(--s0,1.12) + (var(--s1,1) - var(--s0,1.12)) * clamp(0,(var(--p) - .2) / .8,1)));
+#intro .tvx-reveal video,.tvx-reveal video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;--k:clamp(0,(var(--p) - .2) / .8,1);
+  transform:translateY(calc(var(--pty,0px) * var(--k))) rotate(calc(var(--rot,0deg) * var(--k))) scale(calc(var(--s0,1.12) + (var(--s1,1) - var(--s0,1.12)) * var(--k)));
   /* retro grade on the TV: warm, faded (lower contrast lifts the blacks and pulls the whites down, so nothing gets brighter) */
   filter:sepia(calc(.32 * var(--f))) saturate(calc(1 - .12 * var(--f))) contrast(calc(1 - .12 * var(--f))) brightness(calc(1 - .1 * var(--f))) blur(calc(var(--blur,1.6px) * var(--f)))}
 #intro .tvx-clear .tvx-reveal video,.tvx-clear .tvx-reveal video{filter:none}
-/* tall screens, where the video ends smaller than the screen: a blurred copy of the beach fills above and below it, and the
-   picture's top and bottom edges fade into it */
-.tvx-amb{position:absolute;inset:-48px;display:none;background:center/cover no-repeat;filter:blur(26px) brightness(.68) saturate(1.1)}
+/* tall screens, where the video ends smaller than the screen: public/intro-ext.webp (the poster with the beach continued above and below,
+   made offline, 640x1600) is laid width-fit and centred, so its middle is exactly where the clip sits, and the clip's top and
+   bottom edges fade into it. If the poster ever changes, remake it too. */
+.tvx-amb{position:absolute;inset:0;display:none;background:url(/intro-ext.webp) center/100% auto no-repeat,linear-gradient(#151810 50%,#405c4b 50%)}   /* the gradient only shows on screens taller than 2.5:1 */
 .tvx-fit .tvx-amb{display:block}
+/* polaroid: the clip is pushed in past the card's window, so it is clipped to the window (in its own unscaled pixels, grown with --k so it matches the scale) */
+.tvx-pol-on .tvx-reveal video{clip-path:inset(calc(var(--k) * var(--cy,0px)) calc(var(--k) * var(--cx,0px)))}
 .tvx-fit .tvx-reveal video{
   -webkit-mask-image:linear-gradient(transparent var(--band),#000 calc(var(--band) + var(--fade)),#000 calc(100% - var(--band) - var(--fade)),transparent calc(100% - var(--band)));
           mask-image:linear-gradient(transparent var(--band),#000 calc(var(--band) + var(--fade)),#000 calc(100% - var(--band) - var(--fade)),transparent calc(100% - var(--band)))}
+/* portrait screens: the clip ends inside a polaroid on the sand. .tvx-pol is the white card; tvEnter.js sizes it (--pw/--ph = the picture's size
+   at its end, --pad, --pbot = the bottom border, --pty = how far it sits above centre, --rot) so the clip lands exactly in its window. */
+.tvx-pol{display:none}
+.tvx-pol-on .tvx-amb{display:block;background:linear-gradient(rgba(16,20,17,.62),rgba(16,20,17,.34) 55%,rgba(16,20,17,.5)),var(--sandbg)}
+.tvx-pol-on .tvx-pol{display:block;position:absolute;left:50%;top:calc(50% + var(--pty));box-sizing:border-box;
+  width:calc(var(--pw) + 2 * var(--pad));height:calc(var(--ph) + var(--pad) + var(--pbot));
+  transform:translate(-50%,calc(-1 * (var(--ph) / 2 + var(--pad)))) rotate(var(--rot));transform-origin:50% calc(var(--ph) / 2 + var(--pad));
+  opacity:clamp(0,(var(--p) - .8) / .2,1)}
+.tvx-card{position:absolute;inset:0;background:radial-gradient(130% 100% at 30% 10%,#fbf9f1,#f0ece0);border-radius:3px;
+  box-shadow:0 18px 38px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.35),inset 0 0 0 1px rgba(120,100,70,.12)}
+/* what lies around the card (introDecor.js): sizes are fractions of the picture width (--pw); the shells are real renders, so they cast a soft CSS shadow */
+.tvx-sh{position:absolute;height:auto;pointer-events:none;user-select:none;filter:drop-shadow(2px 5px 4px rgba(20,14,6,.5)) drop-shadow(0 1px 1px rgba(20,14,6,.4))}
+.tvx-sh-ammo{width:calc(var(--pw) * .21);left:calc(var(--pw) * -.01);top:calc(var(--pw) * -.08);rotate:-24deg}
+.tvx-sh-cockle{width:calc(var(--pw) * .3);right:calc(var(--pw) * -.035);top:calc(var(--pw) * -.08);rotate:28deg}
+.tvx-sh-scallop{width:calc(var(--pw) * .3);left:calc(var(--pw) * -.04);bottom:calc(var(--pbot) * -.3);rotate:-62deg}
+.tvx-stampwrap{position:absolute;right:calc(var(--pad) * .55);bottom:calc(var(--pbot) * .12);width:calc(var(--pw) * .165);rotate:5deg;pointer-events:none}
+.tvx-stamp{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 1.5px rgba(30,20,8,.45))}
+.tvx-pm{position:absolute;right:-9%;bottom:-6%;width:165%;height:auto;rotate:-9deg;mix-blend-mode:multiply}
+.tvx-tape{position:absolute;left:50%;top:-11px;width:84px;height:24px;translate:-50% 0;rotate:3deg;
+  background:repeating-linear-gradient(90deg,rgba(116,196,184,.78) 0 9px,rgba(238,244,238,.7) 9px 18px);box-shadow:0 1px 3px rgba(0,0,0,.25);
+  -webkit-mask:linear-gradient(90deg,#0000 0 2px,#000 2px calc(100% - 2px),#0000 calc(100% - 2px));mask:linear-gradient(90deg,#0000 0 2px,#000 2px calc(100% - 2px),#0000 calc(100% - 2px))}
+.tvx-cap{position:absolute;left:0;right:calc(var(--pw) * .07);bottom:calc(var(--pbot) * .2);text-align:center;font:400 clamp(21px,6vw,30px)/1 var(--hand);color:#3f3a35;rotate:-1deg}
+
 .tvx-scr{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;pointer-events:none;opacity:var(--f)}
 .tvx-scr i{position:absolute;inset:0}
 
@@ -76,15 +102,15 @@
 /* headline: a script "Hi," over the capitals. The capitals use Bodoni's text cut (opsz 28, 600) so the hairlines of M, H, R stay
    visible at display sizes, open tracking so no two letters touch, line-height 1 so nothing is cut, and the script sits clear of them */
 .tvx-h{margin:0;display:grid;justify-items:center;font-weight:400}
-.tvx-hello{font:400 clamp(56px,11.5cqi,184px)/1.05 'Pinyon Script',cursive;margin-bottom:-.04em;padding:0 .3em;transform:translateX(-3%)}
-.tvx-title{font:600 clamp(34px,9.2cqi,148px)/1 'Bodoni Moda',Georgia,serif;font-variation-settings:'opsz' 28;letter-spacing:.03em;text-transform:uppercase;padding-left:.03em;white-space:nowrap}
+.tvx-hello{font:italic 300 clamp(52px,10.5cqi,168px)/1.05 var(--serif);font-variation-settings:'opsz' 144;letter-spacing:-.02em;margin-bottom:-.04em;padding:0 .3em}
+.tvx-title{font:500 clamp(30px,7.6cqi,124px)/1 var(--serif);font-variation-settings:'opsz' 144;letter-spacing:.04em;text-transform:uppercase;padding-left:.03em;white-space:nowrap}
 .tvx-body{margin:clamp(14px,2.4cqi,28px) 0 0;max-width:46ch;font:500 clamp(14px,1.55cqi,19px)/1.45 var(--sans);color:#f6f1e4}
 .tvx-body span{display:block;text-wrap:balance}   /* each line of the text (split at \n) on its own, balanced if it wraps */
 
 /* the scroll cue, on the screen under the copy: a mouse outline with its wheel, and a dot that rolls down from the wheel and
    fades, over and over; gone by p = .1 */
 .tvx-cue{margin:0;padding-bottom:clamp(12px,3.4cqi,34px);display:grid;justify-items:center;gap:9px;pointer-events:none;opacity:calc(1 - min(1,var(--p) * 10))}
-.tvx-cue-t{padding-left:.24em;font:600 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--tv-cream);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.tvx-cue-t{padding-left:.14em;font:500 var(--fs-label)/1 var(--mono);letter-spacing:var(--ls-label);text-transform:uppercase;color:var(--tv-cream);text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .tvx-mouse{--mw:clamp(20px,2.3cqi,28px);position:relative;display:block;width:var(--mw);height:calc(var(--mw) * 1.85);
   border:2px solid var(--tv-cream);border-radius:calc(var(--mw) / 2);filter:drop-shadow(0 1px 6px rgba(0,0,0,.55))}
 .tvx-wheel{position:absolute;left:50%;top:13%;width:2.5px;height:16%;margin-left:-1.25px;border-radius:2px;background:var(--tv-cream)}
@@ -99,7 +125,7 @@
 /* corner controls: the clip's own sound, and skip (which jumps to the end: the full video and the entry buttons) */
 .tvx-bar{position:absolute;top:clamp(12px,2.4vh,24px);right:clamp(12px,2.4vw,28px);display:flex;align-items:center;gap:6px;padding:0 4px;border-radius:26px;background:rgba(6,4,3,.82);   /* a dark label over the sprocket row */
   transition:opacity .5s ease,visibility .5s}
-.tvx-snd,.tvx-skip{min-height:44px;padding:0 12px;border:0;background:none;color:#cdd3da;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:22px;text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .2s ease,background .2s ease,opacity .35s ease,visibility .35s}
+.tvx-snd,.tvx-skip{min-height:44px;padding:0 12px;border:0;background:none;color:#cdd3da;font:500 var(--fs-btn) var(--mono);letter-spacing:var(--ls-label);text-transform:uppercase;cursor:pointer;border-radius:22px;text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .2s ease,background .2s ease,opacity .35s ease,visibility .35s}
 .tvx-snd{display:flex;align-items:center;gap:8px}
 .tvx-snd svg{width:18px;height:18px;flex:none}
 .tvx-snd .w{display:none}

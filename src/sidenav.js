@@ -49,7 +49,18 @@ const DIARY = `<defs><linearGradient id="snDy" x1="0" y1="0" x2="1" y2="1"><stop
   <ellipse cx="33.5" cy="27" rx="4.6" ry="2.8" fill="#ff5fc1" stroke="#fff" stroke-width="1" transform="rotate(8 33.5 27)"/>
   <g stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M24 22v8M20 26h8M21.2 23.2l5.6 5.6M26.8 23.2l-5.6 5.6"/></g>
   <rect x="17.5" y="33" width="14" height="5.6" rx="1.8" fill="#ff6a13" stroke="#fff" stroke-width=".8"/>`;
-const ICONS = [shell(), NEWS, PENCIL, SLATE, DIARY];
+const PADDLE = `<defs><radialGradient id="snPr" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ff7a63"/><stop offset=".55" stop-color="#d9412c"/><stop offset="1" stop-color="#9c2414"/></radialGradient>
+  <linearGradient id="snPw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ecc98f"/><stop offset="1" stop-color="#b98a4e"/></linearGradient>
+  <radialGradient id="snPl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e7e0d0"/></radialGradient></defs>
+  <ellipse cx="22" cy="43.5" rx="14" ry="2.2" fill="#6b4a2c" opacity=".22"/>
+  <g transform="rotate(-32 22 22)"><rect x="19.4" y="28" width="5.8" height="14.5" rx="2.7" fill="url(#snPw)" stroke="#8d6532" stroke-opacity=".6" stroke-width=".8"/>
+  <ellipse cx="22.3" cy="18.5" rx="12.6" ry="13.6" fill="url(#snPr)" stroke="#7c1c10" stroke-opacity=".7" stroke-width=".9"/>
+  <path d="M13.8 13.5c2-3.6 5.6-5.6 9.2-5.8" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="18.6" y="30.4" width="7.4" height="2.6" rx="1" fill="#2a2a2a" opacity=".7"/></g>
+  <ellipse cx="37.5" cy="41" rx="3.8" ry="1" fill="#000" opacity=".18"/>
+  <circle cx="37" cy="36" r="4.5" fill="url(#snPl)" stroke="#cdbf9f" stroke-width=".7"/>
+  <path d="M34.2 34a4 4 0 0 1 3-1.6" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`;
+const ICONS = [shell(), NEWS, PADDLE, PENCIL, SLATE, DIARY];
 
 export function createSideNav(items, onGo) {
   const el = document.createElement('nav');

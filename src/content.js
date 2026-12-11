@@ -15,7 +15,10 @@ export const content = {
 
   about: {
     label: 'About me',
-    title: 'Slow shores, sharp thinking.',
+    heading: 'Meet Rohit',                    // the big typewriter line at the top of the card
+    title: 'Slow shores, sharp thinking.',   // handwritten under it
+    photo: '',                               // your picture, e.g. '/me.webp' (put the file in public/); empty shows a Goa beach photo as a stand-in
+    caption: 'Goa, India',
     paras: [
       "[swap] I'm a product designer who likes untangling messy, high-stakes flows until they feel obvious. A recent trip to a secluded beach in Goa reminded me what good design does: it makes you exhale.",
       "[swap] I work across research, interaction and prototyping, and I build my own ideas in code with AI so I can test them before I pitch them.",
@@ -93,9 +96,10 @@ export const content = {
   contact: {
     label: 'Contact',
     title: 'Pull up a log. Let’s talk.',
-    email: 'hello@yourdomain.com', // [swap]
+    email: 'rohbot4@gmail.com',
+    social: { linkedin: 'https://www.linkedin.com/in/rohit-bose221/', x: 'https://x.com/rohitbuild5tuff' },   // the Gmail button uses `email` above
     links: [
-      ['LinkedIn', '#'],
+      ['LinkedIn', 'https://www.linkedin.com/in/rohit-bose221/'],
       ['Substack', '#'],
       ['Behance / Dribbble', '#'],
       ['Résumé (PDF)', '#'],
@@ -277,7 +281,7 @@ export const stillScreen = {
   posterWebp: '/intro-poster.webp',                 // the same frame, smaller; used where supported
   posterSize: [1280, 720],
   posterAlt: '[swap] A quiet beach in Goa at first light, the opening frame of the intro video',
-  video: '/intro.mp4',
+  video: matchMedia('(max-width:759px)').matches ? '/intro-m.mp4' : '/intro.mp4',   // phones: the 720p copy, a third of the weight
   name: 'Rohit',
   role: 'Product Designer',
   line: 'Out of office, back soon.',               // [swap] tagline
@@ -317,6 +321,7 @@ export const introTv = {
   title: 'I am Rohit',
   body: 'Product designer, 3.5 years in the game.\nI start with the business, diagnose the real problem, then design and build the answer.',   // \n = line break
   ui: { ...stillScreen.ui, scroll: 'Scroll' },      // the cue under the screen: scrolling lifts the screen away
+  caption: 'Goa, India · first light',              // handwritten under the clip on portrait screens (the polaroid frame)
 };
 
 content.reminder = reminder; // so modules can read it from `content`
@@ -387,5 +392,15 @@ export const board = {
     { code: 'MEAS', text: 'Lillia: 10,000+ downloads and a 4.6 / 5 rating on Google Play; behaviour change still to measure', href: '#case-lillia' },
     { code: 'PLAN', text: 'Est. impact for HireAide: none yet. Pre-launch; AI accept and override rate is the metric to watch', href: '#case-hireaide' },
     { code: 'PROJ', text: 'Projected impact only: every figure here is an estimate until it carries the MEAS tag', href: '#case-renewal-check' },
+  ],
+};
+
+// Music player (musicPlayer.js). `gen` = a station generated live in music.js (no file). To use a real track instead, give it a `src`
+// (put the file in public/, e.g. src: '/music/shore.mp3') and drop `gen`. Only use music you have the rights to.
+export const music = {
+  tracks: [
+    { title: 'Sunrise Tide', mood: 'slow ambient', gen: 'sunrise' },
+    { title: 'Midday Drift', mood: 'lo-fi chill', gen: 'midday' },
+    { title: 'Golden Hour', mood: 'warm marimba', gen: 'golden' },
   ],
 };

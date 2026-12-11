@@ -113,10 +113,13 @@ export function mountWindowEnter(containerEl, data, onDone, opts) {
   function start() {
     if (started) return;
     started = true;
-    root.classList.remove('winx-wait');
+    // everything is ready, but the loading screen goes first: the shell fills to 100%, and only then does the window appear
+    const loaded = window.__boot ? window.__boot.finish() : Promise.resolve();
     // the opening titles (windowEnter.css) start once their typefaces are in, or after 1.5 s at the latest
-    const faces = document.fonts ? Promise.all([document.fonts.load("400 80px 'Pinyon Script'"), document.fonts.load("600 60px 'Bodoni Moda'")]) : Promise.resolve();
-    Promise.race([faces.catch(() => {}), new Promise((r) => setTimeout(r, 1500))]).then(() => root.classList.add('winx-go'));
+    const faces = document.fonts ? Promise.all([document.fonts.load("italic 300 80px Fraunces"), document.fonts.load("500 60px Fraunces")]) : Promise.resolve();
+    const typeReady = Promise.race([faces.catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+    loaded.then(() => { root.classList.remove('winx-wait'); document.documentElement.classList.add('booted'); });   // (fades the loading screen out)
+    Promise.all([loaded, typeReady]).then(() => root.classList.add('winx-go'));
   }
   layout();
   if ('ResizeObserver' in window) new ResizeObserver(layout).observe(stage); else addEventListener('resize', layout);

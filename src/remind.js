@@ -54,7 +54,7 @@ export function createRemind() {
   const cover = root.querySelector('#rmCover'), fx = root.querySelector('#rmFx');
   const brush = root.querySelector('#rmBrush'), ghost = root.querySelector('#rmGhost'), bar = root.querySelector('#rmBar'), pct = root.querySelector('#rmPct'), cardEl = root.querySelector('#rmCard');
   const cx = cover.getContext('2d', { willReadFrequently: true }), fxc = fx.getContext('2d');
-  const sand = new Image(); sand.src = '/sand.webp';
+  const sand = new Image(); sand.src = '/sand-tile.webp';
   let W = 0, H = 0, dpr = 1, drew = false, wiping = false, moved = 0, done = false, live = false, lastP = null, ratioTimer = 0;
   const grains = [];
   const orig = document.createElement('canvas'), ox = orig.getContext('2d');       // a copy of the untouched sand, to lay grains back over the windows
@@ -68,9 +68,9 @@ export function createRemind() {
     if (!W || !H) return;                                                  // loaded into a zero-size window (a background tab): size() repaints later
     cx.globalCompositeOperation = 'source-over'; cx.filter = 'none'; cx.globalAlpha = 1;
     if (sand.complete && sand.naturalWidth) { // cover-fit the real sand photo: exactly what the rest of the site shows
-      const s = Math.max(W / sand.naturalWidth, H / sand.naturalHeight);
+      const sw = Math.max(W + 48 * dpr, H * sand.naturalWidth / sand.naturalHeight);   // one page tall, as the CSS sand layers are (--sandbg)
       cx.save();
-      cx.drawImage(sand, (W - sand.naturalWidth * s) / 2, (H - sand.naturalHeight * s) / 2, sand.naturalWidth * s, sand.naturalHeight * s);
+      cx.drawImage(sand, (W - sw) / 2, 0, sw, H);
       cx.restore();
     } else { cx.fillStyle = '#d7bd94'; cx.fillRect(0, 0, W, H); }
     const u = Math.max(W, H) / 1000;

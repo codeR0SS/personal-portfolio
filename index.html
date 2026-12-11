@@ -5,15 +5,48 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Rohit — Product Designer · a day on a quiet beach</title>
 <meta name="description" content="Portfolio of Rohit, a product designer. Scroll from sunrise to midnight on a quiet beach in Goa." />
+<meta name="theme-color" content="#0e0d0c" />
+<link rel="preload" as="image" href="/ammonite.webp" fetchpriority="high" />
+<link rel="canonical" href="https://rohitgg-portfolio.vercel.app/" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<!-- how a shared link looks in chat apps and social feeds (1200x630, public/og.jpg) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Rohit — Product Designer" />
+<meta property="og:title" content="Rohit — Product Designer" />
+<meta property="og:description" content="Scroll from sunrise to midnight on a quiet beach in Goa and meet the work: case studies, AI experiments and a desk of ideas." />
+<meta property="og:url" content="https://rohitgg-portfolio.vercel.app/" />
+<meta property="og:image" content="https://rohitgg-portfolio.vercel.app/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Hi, I am Rohit: a product designer's portfolio seen through a train window onto a beach" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Rohit — Product Designer" />
+<meta name="twitter:description" content="Scroll from sunrise to midnight on a quiet beach in Goa and meet the work." />
+<meta name="twitter:image" content="https://rohitgg-portfolio.vercel.app/og.jpg" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Rohit","jobTitle":"Product Designer","url":"https://rohitgg-portfolio.vercel.app/"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Amatic+SC:wght@700&family=Courier+Prime:wght@400;700&family=Pinyon+Script&family=Gaegu:wght@400;700&family=Caveat:wght@400;600&family=Bodoni+Moda:opsz,wght@6..96,400..700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Caveat:wght@400..700&display=swap" rel="stylesheet" />
 <link rel="preload" as="image" href="/intro-poster.webp" fetchpriority="high" />
 <!-- the intro stays black until its train photo is in: the upright one on phones, the wide one elsewhere (src/windowEnter.js) -->
 <link rel="preload" as="image" href="/intro-train-tall.webp" media="(max-width:759px) and (max-aspect-ratio:13/20)" fetchpriority="high" />
 <link rel="preload" as="image" href="/intro-train.webp" media="(min-width:760px), (min-aspect-ratio:13/20)" fetchpriority="high" />
 <style>/* first-paint guards, before the main stylesheet arrives */
-body{background:#0e0d0c}#intro{position:fixed;inset:0;z-index:20;background:#000}#enter,#backWork,#introMute{opacity:0;visibility:hidden}#introVideo{visibility:hidden}</style>
+body{background:#0e0d0c}#intro{position:fixed;inset:0;z-index:20;background:#000}#enter,#backWork,#introMute{opacity:0;visibility:hidden}#introVideo{visibility:hidden}.i-note{visibility:hidden}
+/* the loading screen: an ammonite on the black that fills in ring by ring, from its small centre outwards, as the page really loads (script below) */
+#boot{position:absolute;inset:0;z-index:1;display:grid;place-content:center;justify-items:center;gap:18px;pointer-events:none;color:#f3ecd9;font:500 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.24em;text-transform:uppercase;animation:bootin .35s ease both;transition:opacity .6s ease,visibility .6s}
+#boot .bsh{position:relative;width:100px;height:119px;--p:0;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+#boot .bsh img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#boot .bsh .ghost{opacity:.18;filter:grayscale(1) brightness(.6)}
+#boot .bsh .live{-webkit-mask-image:radial-gradient(circle at 39.8px 70.5px,#000 calc(var(--p) * 93px - 22px),transparent calc(var(--p) * 93px));mask-image:radial-gradient(circle at 39.8px 70.5px,#000 calc(var(--p) * 93px - 22px),transparent calc(var(--p) * 93px))}
+#boot .bcv{display:block;width:320px;height:160px}
+#boot.cv .bsh,#boot.cv>span{display:none}
+#boot .pct{display:inline-block;min-width:4ch;margin-left:.9em;text-align:left;letter-spacing:.08em;opacity:.8}
+@keyframes bootin{from{opacity:0}to{opacity:1}}
+html.booted #boot{opacity:0;visibility:hidden;animation:none;transition:opacity .5s ease,visibility 0s linear .5s}   /* by now the shell has filled to 100%: it fades as the intro appears */
+</style>
 <!-- the intro video stays hidden until the intro (TV or camera) has built itself around it; otherwise its poster flashes full-screen while the JS loads -->
 
 </head>
@@ -21,6 +54,119 @@ body{background:#0e0d0c}#intro{position:fixed;inset:0;z-index:20;background:#000
 <canvas id="bg"></canvas>
 
 <div id="intro">
+  <div id="boot" role="status" aria-label="Loading"><div class="bsh" aria-hidden="true"><img class="ghost" src="/ammonite.webp" width="100" height="119" alt=""><img class="live" src="/ammonite.webp" width="100" height="119" alt=""></div><span aria-hidden="true">loading the beach<b class="pct">0%</b></span></div>
+  <script>
+  /* The loading screen counts 0 to 100 and never faster than MIN ms, so the whole count is always seen. The page's own start-up blocks the main thread for
+     seconds (it builds every section in one go), and nothing on that thread can redraw meanwhile, so the shell and the number are drawn by a worker on an
+     OffscreenCanvas: it keeps moving while the page is busy. Browsers without that fall back to the same count drawn on the page itself.
+     The count follows the clock up to 92% (then creeps towards 98%); the rest waits for the intro, which calls __boot.finish() when it is really ready: the shell then fills to 100%,
+     holds a beat, and the promise resolves, which is when the intro appears (html.booted fades this screen out). */
+  function bootClock(MIN, still) {
+    var t0 = -1, last = 0, shown = 0, done = false;
+    return {
+      finish: function () { done = true; },
+      step: function (now) {
+        if (t0 < 0) { t0 = now; last = now; }
+        var dt = Math.min(64, now - last); last = now;
+        var el = now - t0, x = Math.min(1, el / MIN), c = 1 - (1 - x) * (1 - x), goal = done ? c : 0.92 * c + 0.06 * (1 - Math.exp(-Math.max(0, el - MIN) / 3000));   // past MIN it creeps on (to 98%) while it waits for the intro
+        shown += (goal - shown) * (still ? 1 : 1 - Math.pow(0.88, dt / 16.7));
+        if (done && shown > 0.995) shown = 1;
+        return shown;
+      }
+    };
+  }
+  function bootWorker() {   // runs inside the worker
+    var g, tg, ghost, img = null, clk, d = 2, W = 100, H = 119, CW = 320, CH = 160, started = false, sent = false, lastP = 0;
+    var raf = self.requestAnimationFrame ? self.requestAnimationFrame.bind(self) : function (f) { return setTimeout(function () { f(performance.now()); }, 16); };
+    var FONT = '500 11px ui-monospace,Menlo,Consolas,monospace', LABEL = 'LOADING THE BEACH';
+    function run(str, x, y, ls) { for (var i = 0; i < str.length; i++) { g.fillText(str[i], x, y); x += g.measureText(str[i]).width + ls; } return x; }
+    function draw(p) {
+      lastP = p; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, CW, CH);
+      if (img) {
+        g.drawImage(ghost, 110, 0, W, H);   // the faint whole shell
+        var R = p * 93;                      // the bright shell grows out from the middle of its spiral
+        if (R > 0.5) {
+          tg.globalCompositeOperation = 'source-over'; tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, tg.canvas.width, tg.canvas.height);
+          tg.drawImage(img, 0, 0, tg.canvas.width, tg.canvas.height);
+          tg.globalCompositeOperation = 'destination-in'; tg.setTransform(d, 0, 0, d, 0, 0);
+          var gr = tg.createRadialGradient(39.8, 70.5, 0, 39.8, 70.5, R);
+          gr.addColorStop(0, '#000'); gr.addColorStop(Math.min(0.999, Math.max(0, (R - 22) / R)), '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          tg.fillStyle = gr; tg.fillRect(0, 0, W, H);
+          g.drawImage(tg.canvas, 110, 0, W, H);
+        }
+      }
+      g.font = FONT; g.textBaseline = 'alphabetic'; g.fillStyle = '#f3ecd9';
+      var ch = g.measureText('0').width, lw = LABEL.length * (ch + 2.64) - 2.64, gap = 9.9, pw = 4 * (ch + 0.88) - 0.88, x = (CW - (lw + gap + pw)) / 2, y = H + 18 + 9;
+      g.globalAlpha = 1; run(LABEL, x, y, 2.64);
+      g.globalAlpha = 0.8; run(Math.round(p * 100) + '%', x + lw + gap, y, 0.88); g.globalAlpha = 1;
+    }
+    function loop(now) {
+      var p = clk.step(now);
+      draw(p);
+      if (p >= 1) { if (!sent) { sent = true; postMessage({ full: true }); } } else raf(loop);
+    }
+    onmessage = function (e) {
+      var m = e.data;
+      if (m.done) { if (clk) clk.finish(); else m.early = true; return; }
+      d = m.d; clk = bootClock(m.min, m.still); if (m.isDone) clk.finish();
+      var cv = m.canvas; g = cv.getContext('2d');
+      tg = new OffscreenCanvas(W * d, H * d).getContext('2d');
+      fetch(m.img).then(function (r) { return r.blob(); }).then(createImageBitmap).then(function (bmp) {
+        img = bmp;
+        var gc = new OffscreenCanvas(W * d, H * d), gx = gc.getContext('2d');   // the faint copy: darkened, mostly see-through
+        gx.drawImage(bmp, 0, 0, gc.width, gc.height); gx.globalCompositeOperation = 'source-atop'; gx.fillStyle = 'rgba(14,13,12,.62)'; gx.fillRect(0, 0, gc.width, gc.height);
+        var gh = new OffscreenCanvas(W * d, H * d), hx = gh.getContext('2d'); hx.globalAlpha = 0.34; hx.drawImage(gc, 0, 0); ghost = gh;
+        draw(lastP);
+      }).catch(function () {});
+      draw(0); raf(loop);
+    };
+  }
+  (function () {
+    var root = document.documentElement, boot = document.getElementById('boot'), bsh = boot.querySelector('.bsh'), pct = boot.querySelector('.pct');
+    var still = matchMedia('(prefers-reduced-motion:reduce)').matches, MIN = 2800, full = false, isDone = root.classList.contains('booted'), worker = null, mainClk = null, ending = null;
+    function setDone() { isDone = true; if (worker) worker.postMessage({ done: true }); else if (mainClk) mainClk.finish(); }
+    function onPage() {   // the same count, drawn on the page
+      if (worker) { worker.terminate(); worker = null; }
+      var cv = boot.querySelector('.bcv'); if (cv) cv.remove(); boot.classList.remove('cv');
+      mainClk = bootClock(MIN, still); if (isDone) mainClk.finish();
+      requestAnimationFrame(function f(now) {
+        var p = mainClk.step(now); bsh.style.setProperty('--p', p.toFixed(4));
+        var n = Math.round(p * 100) + '%'; if (pct.textContent !== n) pct.textContent = n;
+        if (p >= 1) full = true; else requestAnimationFrame(f);
+      });
+    }
+    function inWorker() {
+      try {
+        if (!window.Worker || !window.OffscreenCanvas || !HTMLCanvasElement.prototype.transferControlToOffscreen) return false;
+        var d = Math.min(2, Math.ceil(window.devicePixelRatio || 1)), cv = document.createElement('canvas');
+        cv.className = 'bcv'; cv.width = 320 * d; cv.height = 160 * d; cv.setAttribute('aria-hidden', 'true');
+        boot.insertBefore(cv, boot.firstChild); boot.classList.add('cv');
+        var off = cv.transferControlToOffscreen(), url = URL.createObjectURL(new Blob([bootClock.toString() + ';(' + bootWorker.toString() + ')();'], { type: 'text/javascript' }));
+        worker = new Worker(url); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        worker.onmessage = function (e) {
+          if (!e.data.full) return; full = true;
+          setTimeout(function () { if (worker) worker.terminate(); }, 3000);
+        };
+        worker.onerror = function () { if (!full) onPage(); };
+        worker.postMessage({ canvas: off, d: d, min: MIN, still: still, isDone: isDone, img: new URL('/ammonite.webp', location.href).href }, [off]);
+        return true;
+      } catch (err) { var c = boot.querySelector('.bcv'); if (c) c.remove(); boot.classList.remove('cv'); worker = null; return false; }
+    }
+    if (!inWorker()) onPage();
+    new MutationObserver(function () { if (root.classList.contains('booted')) setDone(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+    window.__boot = {
+      finish: function () {
+        if (ending) return ending;
+        setDone();
+        ending = new Promise(function (go) {
+          var t = setTimeout(go, 6000);   // a hidden tab pauses animation: don't wait on it forever
+          (function wait() { if (full) { clearTimeout(t); setTimeout(go, still ? 0 : 450); } else setTimeout(wait, 40); })();   // 100%, held for a beat
+        });
+        return ending;
+      }
+    };
+  })();
+  </script>
   <video id="introVideo" poster="/intro-poster.webp" muted playsinline preload="none"></video>
   <video id="transitionVideo" muted playsinline preload="none" src="/transition.mp4"></video>
   <video id="loopVideo" muted loop playsinline preload="none" src="/loop.mp4"></video>
@@ -32,8 +178,8 @@ body{background:#0e0d0c}#intro{position:fixed;inset:0;z-index:20;background:#000
   <div id="still"></div>
   <div class="i-ui">
     <div class="i-row">
-      <div class="i-b"><button id="enter" disabled aria-describedby="enterNote">Enter the Beach</button><span class="i-note" id="enterNote" role="tooltip">Take a detox trip down the beach</span></div>
-      <div class="i-b"><button id="backWork" type="button" disabled aria-describedby="workNote">Back to work</button><span class="i-note alt" id="workNote" role="tooltip">Show me the numbers</span></div>
+      <div class="i-b"><button id="enter" disabled aria-describedby="enterNote">Enter the Beach</button><span class="i-note" id="enterNote" role="tooltip"><svg class="i-ico" width="46" height="40" viewBox="0 0 48 42" aria-hidden="true"><circle cx="41" cy="6" r="3.2" fill="#eba44c" stroke="none"/><path d="M17 33C18 26 19 19 22 13" stroke="#6b4a2e"/><path d="M22 13Q15 6 7 11M22 13Q23 5 31 4M22 13Q30 8 37 13M22 13Q14 12 10 20M22 13Q31 13 34 21" stroke="#4f7046"/><path d="M4 34q4-3 8 0t8 0 8 0 8 0 8 0M10 39q4-3 8 0t8 0 8 0 8 0" stroke="#3f8f8b"/></svg>Take a detox trip down the beach</span></div>
+      <div class="i-b"><button id="backWork" type="button" disabled aria-describedby="workNote">Back to work</button><span class="i-note alt" id="workNote" role="tooltip"><svg class="i-ico" width="46" height="40" viewBox="0 0 48 42" aria-hidden="true"><rect x="9" y="5" width="30" height="21" rx="2.5" stroke="#4a3320"/><path d="M3 31H45L42 36H6Z" stroke="#4a3320"/><path d="M16 21v-4M23 21v-7M30 21v-5" stroke="#3f8f8b"/><path d="M14 14L21 10L26 12L34 8" stroke="#d2763a"/></svg>Show me the numbers</span></div>
       <button id="introMute" type="button" aria-pressed="false" aria-label="Sound on. Click to mute" title="Sound on">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12 6v12l-4.4-3.5H4z" fill="currentColor"/><path class="w1" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="sl" d="M4 4l16 16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
       </button>
@@ -42,6 +188,7 @@ body{background:#0e0d0c}#intro{position:fixed;inset:0;z-index:20;background:#000
 </div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="inkRough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4"/></filter>
   <filter id="tornOuter" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter>
   <filter id="tornInner" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
 </defs></svg>
@@ -49,6 +196,11 @@ body{background:#0e0d0c}#intro{position:fixed;inset:0;z-index:20;background:#000
 <div id="postcard"></div>
 <canvas id="shells"></canvas>
 <div id="ai" aria-label="AI playground"></div>
+<a class="pp-skiplink" href="#desk">Skip the game</a>
+<section id="pingpong" aria-label="Take a 60-second break: beach table tennis">
+  <div class="pp-tease"><img class="pp-table" src="/pp-table.webp" alt="" width="747" height="900" loading="lazy" decoding="async" draggable="false"><button type="button" class="pp-note" aria-label="Game on? Play a 60-second game of beach table tennis"><span>Game On?</span></button></div>
+  <div id="ppGame" class="pp-stage" hidden></div>
+</section>
 <div id="desk" aria-label="Desk"></div>
 <div id="remind" aria-label="A reminder"></div>
 <div id="contact" aria-label="Contact"></div>
@@ -60,10 +212,11 @@ body{background:#0e0d0c}#intro{position:fixed;inset:0;z-index:20;background:#000
 <div class="sand-spacer" aria-hidden="true"></div>
 <div class="sand-spacer" aria-hidden="true"></div>
 <div class="sand-spacer" aria-hidden="true"></div>
+<div class="sand-spacer" aria-hidden="true"></div>
 <div id="clouds" aria-hidden="true"><i class="cl tl"></i><i class="cl tr"></i><i class="cl bl"></i><i class="cl br"></i><i class="cl mid"></i></div>
 <div id="veil"></div>
 <div id="nveil"></div>
-<div id="cs" aria-hidden="true"></div>
+<div id="cs" role="dialog" aria-modal="true" aria-label="Case study" aria-hidden="true"></div>
 <div id="bottle"></div>
 <aside id="note" role="dialog" aria-label="About me"></aside>
 

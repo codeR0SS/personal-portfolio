@@ -1,4 +1,5 @@
 import './tvEnter.css';
+import { decorBack, decorFront } from './introDecor.js';
 
 // Intro concept B, "enter the TV": a CRT-shaped screen on a dark navy page shows the intro clip's first frame, with
 // "Hi, I am Rohit" and a short line about me. Scrolling moves you into the TV: the dark page around the screen shrinks
@@ -19,7 +20,10 @@ const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const easeInOut = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x));      // ease-in-out (sine), applied to the raw scroll progress
 const f = (n) => n.toFixed(2);
-const MAX_END_ZOOM = 1.6;   // on tall screens the video ends at most 1.6x its "whole frame" size: ≥ 62% of its width visible
+const MAX_END_ZOOM = 1.6;   // on wide-ish screens the video ends at most 1.6x its "whole frame" size
+const POL_ZOOM = 1.4;   // phones (polaroid): how far the clip is pushed in inside the card's window. The sides are cropped; the centred title spans ~44% of the clip's width, so up to ~1.8 keeps it inside
+const FRAME = new URLSearchParams(location.search).get('frame');   // portrait screens: a polaroid by default; ?frame=bleed shows the full-width clip on a continued beach instead
+const EXT_SRC = '/intro-ext.webp';   // tall screens: the scene continued above and below the clip (see .tvx-amb)
 
 // The CRT outline as a path in the stage's pixels: the box x0,y0 → x1,y1 with rounded corners (rx, ry) pulled in, and each edge
 // bowed outwards (bt top/bottom, bs sides) so it just touches the box at its middle. With every size at 0 it is a plain rectangle.
@@ -51,6 +55,7 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
           <div class="tvx-bg" aria-hidden="true"><i class="tvx-perf t"></i><i class="tvx-perf b"></i></div>
           <div class="tvx-reveal">
             <div class="tvx-amb" aria-hidden="true"></div>
+            <div class="tvx-pol" aria-hidden="true">${decorBack()}<div class="tvx-card"><i class="tvx-tape"></i><span class="tvx-cap">${esc(data.caption)}</span></div>${decorFront()}</div>
             <div class="tvx-scr" aria-hidden="true"><i class="tvx-glow"></i><i class="tvx-edge"></i><i class="tvx-leak"></i><i class="tvx-grain"></i></div>
           </div>
           <div class="tvx-frame">
@@ -81,8 +86,6 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
   if (!video) { video = document.createElement('video'); video.poster = data.posterWebp || data.poster; }
   video.muted = true; video.loop = true; video.playsInline = true; video.setAttribute('playsinline', '');
   reveal.insertBefore(video, scr);
-  const amb = $('.tvx-amb');
-  amb.style.backgroundImage = `url("${data.posterWebp || data.poster}")`;
 
   let done = false, ended = false, soundOn = false, emitted = false, inView = true, pauseT = 0, armed = false;
 
@@ -101,21 +104,38 @@ export function mountTvEnter(containerEl, data, onDone = () => {}, opts = {}) {
     // is stretched with a transform to the open area
     Object.assign(scr.style, { left: f(geo.L) + 'px', top: f(geo.T) + 'px', width: f(geo.w) + 'px', height: f(geo.h) + 'px' });
     // The video is laid out "contain" (the whole frame, centred) and scaled with a transform. In the TV it is scaled up to
-    // cover the screen (x1.12 for a slight push-in). Where covering would crop more than ~40% of the frame's width (tall
-    // phones), it ends pulled back so at least ~60% of the width shows, so the clip's centred "Out Of Office" title stays whole,
-    // and a blurred copy of the beach fills the space above and below. Elsewhere it ends exactly covering, as before.
+    // cover the screen (x1.12 for a slight push-in). On a portrait screen (phones, tablets held upright) covering would
+    // crop most of the frame's width, so it ends at "contain": the whole frame, edge to edge, so the clip's centred
+    // "Out Of Office" title is never cut, and a picture of the same beach (intro-ext.webp) continues the scene above and
+    // below it, the clip's top and bottom edges fading into that. On landscape screens it ends covering, as before.
     const ar = pw / ph, cW = Math.min(geo.W, geo.H * ar), cH = cW / ar;
-    const cover = Math.max(geo.W / cW, geo.H / cH), end = Math.min(cover, MAX_END_ZOOM);
+    const portrait = geo.H > geo.W * 1.05;
+    const cover = Math.max(geo.W / cW, geo.H / cH);
+    // polaroid (the default on portrait): the clip ends inside a white-bordered photo laid on the sand, tilted a little and
+    // lifted above the entry buttons. The whole frame still shows, so the title is never cut. Everything is in screen px.
+    const polaroid = portrait && FRAME !== 'bleed';
+    const frameW = Math.min(geo.W * 0.9, 540), pad = clamp(frameW * 0.04, 10, 20), pbot = clamp(frameW * 0.2, 54, 104);
+    const end = polaroid ? (frameW - 2 * pad) / cW : Math.min(cover, portrait ? 1 : MAX_END_ZOOM);
+    const picW = cW * end, picH = cH * end;                       // the window (the card's opening)
+    const zoom = polaroid ? POL_ZOOM : 1, S = end * zoom;          // the clip's own end scale: it is clipped to the window, so zooming crops its sides
+    // centre the card in the free space between the top bar (~64px) and the entry notes (they start ~285px above the bottom)
+    const ty = polaroid ? (64 + Math.max(geo.H - 297, 64 + picH + pad + pbot)) / 2 - (pbot - pad) / 2 - geo.H / 2 : 0;
+    stage.style.setProperty('--pw', f(picW) + 'px'); stage.style.setProperty('--ph', f(picH) + 'px');
+    stage.style.setProperty('--pad', f(pad) + 'px'); stage.style.setProperty('--pbot', f(pbot) + 'px');
+    stage.style.setProperty('--pty', f(ty) + 'px'); stage.style.setProperty('--rot', polaroid ? '-2deg' : '0deg');
+    root.classList.toggle('tvx-pol-on', polaroid);
     stage.style.setProperty('--s0', (cover * 1.12).toFixed(4));
     stage.style.setProperty('--blur', (1.8 / (cover * 1.12)).toFixed(3) + 'px');   // ~1.8px on screen whatever the zoom (the blur is applied before the scale)
-    stage.style.setProperty('--s1', end.toFixed(4));
+    stage.style.setProperty('--s1', S.toFixed(4));
+    stage.style.setProperty('--cx', f(polaroid ? (geo.W - picW / S) / 2 : 0) + 'px'); stage.style.setProperty('--cy', f(polaroid ? (geo.H - picH / S) / 2 : 0) + 'px');   // the window in the clip's own (unscaled) pixels
     stage.style.setProperty('--band', f((geo.H - cH) / 2) + 'px');        // where the picture's top/bottom edges sit, unscaled
-    stage.style.setProperty('--fade', f(cH * 0.1) + 'px');
+    stage.style.setProperty('--fade', f(cH * 0.17) + 'px');
     stage.style.setProperty('--gt', f(geo.T) + 'px');                     // the black above and below the TV, for the film's sprocket rows
     stage.style.setProperty('--gb', f(geo.B) + 'px');
     stage.style.setProperty('--gl', f(geo.L) + 'px');                     // and beside it (phones run the film vertically)
     stage.style.setProperty('--gr', f(geo.R) + 'px');
-    root.classList.toggle('tvx-fit', end < cover - 0.01);
+    root.classList.toggle('tvx-fit', !polaroid && end < cover - 0.01);
+    if (!polaroid && end < cover - 0.01 && !measure.ext) { measure.ext = new Image(); measure.ext.src = EXT_SRC; }   // fetch the backdrop before the clip opens out
     lastClip = -1; paint(true);
   }
 
